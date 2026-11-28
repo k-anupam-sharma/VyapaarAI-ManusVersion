@@ -1,0 +1,1200 @@
+{
+  "snapshot": {
+    "totalRevenue": 380000,
+    "totalRevenueFmt": "₹3.80L",
+    "netProfit": 87000,
+    "netProfitFmt": "₹87.00K",
+    "netProfitMargin": 22.9,
+    "cashInHand": 132000,
+    "cashInHandFmt": "₹1.32L",
+    "pendingReceivables": 141950,
+    "pendingReceivablesFmt": "₹141,950",
+    "overdueCount": 9,
+    "overdueAmount": 112300,
+    "overdueAmountRaw": 112300,
+    "totalExpenses": 92000,
+    "totalExpensesFmt": "₹92.00K",
+    "totalCOGS": 268000,
+    "totalCOGSFmt": "₹2.68L",
+    "totalOrders": 320,
+    "avgOrderValue": 1187.5,
+    "avgOrderValueFmt": "₹1,188",
+    "activeCustomers": 26,
+    "totalCustomers": 40,
+    "collectionRate": 30.4,
+    "totalInvoiced": 203950,
+    "totalCollected": 62000,
+    "totalInvoices": 12,
+    "totalInventoryValue": 186000,
+    "totalInventoryValueFmt": "₹1.86L",
+    "lowStockCount": 5,
+    "outOfStockCount": 1,
+    "lowStockItems": [],
+    "totalProducts": 16,
+    "totalEmployees": 4,
+    "totalSuppliers": 8,
+    "healthScore": 78,
+    "healthLabel": "Demo score",
+    "healthColor": "#72b9a0",
+    "revenueSparkline": [],
+    "profitSparkline": [],
+    "chartLabels": [
+      "Nov 1–7",
+      "Nov 8–14",
+      "Nov 15–21",
+      "Nov 22–25"
+    ],
+    "chartRevData": [
+      72000,
+      88000,
+      104000,
+      116000
+    ],
+    "salesCatLabels": [
+      "General merchandise",
+      "Packaged foods",
+      "Household goods",
+      "Apparel",
+      "Electronics",
+      "Personal care"
+    ],
+    "salesCatData": [
+      70000,
+      96000,
+      86000,
+      47000,
+      42000,
+      39000
+    ],
+    "catChartLabels": [
+      "General merchandise",
+      "Packaged foods",
+      "Household goods",
+      "Apparel",
+      "Electronics",
+      "Personal care"
+    ],
+    "catChartData": [
+      70000,
+      96000,
+      86000,
+      47000,
+      42000,
+      39000
+    ],
+    "topProducts": [
+      "Sample Product 01",
+      "Sample Product 02",
+      "Sample Product 03",
+      "Sample Product 04",
+      "Sample Product 05"
+    ],
+    "topByQty": [
+      "Sample Product 01",
+      "Sample Product 02",
+      "Sample Product 03",
+      "Sample Product 04",
+      "Sample Product 05"
+    ],
+    "topCategories": [
+      "General merchandise",
+      "Packaged foods",
+      "Household goods",
+      "Apparel",
+      "Electronics",
+      "Personal care"
+    ],
+    "topCustomers": [],
+    "topSuppliers": [
+      "Sample Supplier 01",
+      "Sample Supplier 02",
+      "Sample Supplier 03",
+      "Sample Supplier 04",
+      "Sample Supplier 05"
+    ],
+    "topPendingPayments": [],
+    "expByCode": [],
+    "totalPOCount": 44,
+    "totalPOSpend": 243000,
+    "forecastNextMonth": 410000,
+    "forecastNextMonthFmt": "₹4.10L",
+    "forecastGrowthPct": 7.9,
+    "empRoles": []
+  },
+  "provenance": {
+    "isDemo": true,
+    "salesStart": "2026-11-01",
+    "salesEnd": "2026-11-25",
+    "salesRows": 320,
+    "sourceLabel": "Illustrative synthetic demo data",
+    "notes": "All values, names, dates, and transaction examples in this public fixture are fictional and generated for interface demonstration only."
+  },
+  "salesSeries": [
+    {
+      "label": "Nov 1–7",
+      "date": "2026-11-07",
+      "revenue": 72000,
+      "grossProfit": 21000,
+      "orders": 62
+    },
+    {
+      "label": "Nov 8–14",
+      "date": "2026-11-14",
+      "revenue": 88000,
+      "grossProfit": 25000,
+      "orders": 76
+    },
+    {
+      "label": "Nov 15–21",
+      "date": "2026-11-21",
+      "revenue": 104000,
+      "grossProfit": 31000,
+      "orders": 84
+    },
+    {
+      "label": "Nov 22–25",
+      "date": "2026-11-25",
+      "revenue": 116000,
+      "grossProfit": 35000,
+      "orders": 98
+    }
+  ],
+  "purchaseSeries": [
+    {
+      "label": "Nov 1–7",
+      "date": "2026-11-07",
+      "purchased": 44000,
+      "sold": 72000
+    },
+    {
+      "label": "Nov 8–14",
+      "date": "2026-11-14",
+      "purchased": 51000,
+      "sold": 88000
+    },
+    {
+      "label": "Nov 15–21",
+      "date": "2026-11-21",
+      "purchased": 60000,
+      "sold": 104000
+    },
+    {
+      "label": "Nov 22–25",
+      "date": "2026-11-25",
+      "purchased": 65000,
+      "sold": 116000
+    }
+  ],
+  "topProducts": [
+    {
+      "id": "DEMO-SKU-001",
+      "name": "Sample Product 01",
+      "skuCount": 1,
+      "category": "General merchandise",
+      "revenue": 70000,
+      "units": 100,
+      "price": 700,
+      "markup": 37,
+      "stock": 42,
+      "reorder": 24
+    },
+    {
+      "id": "DEMO-SKU-002",
+      "name": "Sample Product 02",
+      "skuCount": 1,
+      "category": "Packaged foods",
+      "revenue": 58000,
+      "units": 200,
+      "price": 290,
+      "markup": 39,
+      "stock": 65,
+      "reorder": 35
+    },
+    {
+      "id": "DEMO-SKU-003",
+      "name": "Sample Product 03",
+      "skuCount": 1,
+      "category": "Household goods",
+      "revenue": 51000,
+      "units": 60,
+      "price": 850,
+      "markup": 41,
+      "stock": 28,
+      "reorder": 20
+    },
+    {
+      "id": "DEMO-SKU-004",
+      "name": "Sample Product 04",
+      "skuCount": 1,
+      "category": "Apparel",
+      "revenue": 47000,
+      "units": 50,
+      "price": 940,
+      "markup": 43,
+      "stock": 32,
+      "reorder": 18
+    },
+    {
+      "id": "DEMO-SKU-005",
+      "name": "Sample Product 05",
+      "skuCount": 1,
+      "category": "Electronics",
+      "revenue": 42000,
+      "units": 20,
+      "price": 2100,
+      "markup": 45,
+      "stock": 14,
+      "reorder": 10
+    },
+    {
+      "id": "DEMO-SKU-006",
+      "name": "Sample Product 06",
+      "skuCount": 1,
+      "category": "Personal care",
+      "revenue": 39000,
+      "units": 100,
+      "price": 390,
+      "markup": 47,
+      "stock": 52,
+      "reorder": 25
+    },
+    {
+      "id": "DEMO-SKU-007",
+      "name": "Sample Product 07",
+      "skuCount": 1,
+      "category": "Packaged foods",
+      "revenue": 38000,
+      "units": 100,
+      "price": 380,
+      "markup": 49,
+      "stock": 72,
+      "reorder": 40
+    },
+    {
+      "id": "DEMO-SKU-008",
+      "name": "Sample Product 08",
+      "skuCount": 1,
+      "category": "Household goods",
+      "revenue": 35000,
+      "units": 50,
+      "price": 700,
+      "markup": 51,
+      "stock": 36,
+      "reorder": 20
+    }
+  ],
+  "categories": [
+    {
+      "name": "General merchandise",
+      "revenue": 70000
+    },
+    {
+      "name": "Packaged foods",
+      "revenue": 96000
+    },
+    {
+      "name": "Household goods",
+      "revenue": 86000
+    },
+    {
+      "name": "Apparel",
+      "revenue": 47000
+    },
+    {
+      "name": "Electronics",
+      "revenue": 42000
+    },
+    {
+      "name": "Personal care",
+      "revenue": 39000
+    }
+  ],
+  "suppliers": [
+    {
+      "id": "DEMO-SUP-001",
+      "name": "Sample Supplier 01",
+      "category": "General merchandise",
+      "reliability": 8,
+      "email": "",
+      "phone": "",
+      "contact": "",
+      "spend": 20750,
+      "orders": 5
+    },
+    {
+      "id": "DEMO-SUP-002",
+      "name": "Sample Supplier 02",
+      "category": "Packaged foods",
+      "reliability": 7,
+      "email": "",
+      "phone": "",
+      "contact": "",
+      "spend": 23500,
+      "orders": 6
+    },
+    {
+      "id": "DEMO-SUP-003",
+      "name": "Sample Supplier 03",
+      "category": "Household goods",
+      "reliability": 9,
+      "email": "",
+      "phone": "",
+      "contact": "",
+      "spend": 26250,
+      "orders": 7
+    },
+    {
+      "id": "DEMO-SUP-004",
+      "name": "Sample Supplier 04",
+      "category": "Apparel",
+      "reliability": 5,
+      "email": "",
+      "phone": "",
+      "contact": "",
+      "spend": 29000,
+      "orders": 8
+    },
+    {
+      "id": "DEMO-SUP-005",
+      "name": "Sample Supplier 05",
+      "category": "General merchandise",
+      "reliability": 4,
+      "email": "",
+      "phone": "",
+      "contact": "",
+      "spend": 31750,
+      "orders": 4
+    },
+    {
+      "id": "DEMO-SUP-006",
+      "name": "Sample Supplier 06",
+      "category": "Packaged foods",
+      "reliability": 8,
+      "email": "",
+      "phone": "",
+      "contact": "",
+      "spend": 34500,
+      "orders": 5
+    },
+    {
+      "id": "DEMO-SUP-007",
+      "name": "Sample Supplier 07",
+      "category": "Household goods",
+      "reliability": 6,
+      "email": "",
+      "phone": "",
+      "contact": "",
+      "spend": 37250,
+      "orders": 6
+    },
+    {
+      "id": "DEMO-SUP-008",
+      "name": "Sample Supplier 08",
+      "category": "Apparel",
+      "reliability": 9,
+      "email": "",
+      "phone": "",
+      "contact": "",
+      "spend": 40000,
+      "orders": 7
+    }
+  ],
+  "receivables": [
+    {
+      "invoice": "DEMO-INV-0001",
+      "customerId": "DEMO-CUST-001",
+      "name": "Sample Customer 01",
+      "phone": "",
+      "email": "",
+      "amount": 8500,
+      "daysOverdue": 0,
+      "dueDate": "2026-11-28",
+      "status": "Due soon"
+    },
+    {
+      "invoice": "DEMO-INV-0002",
+      "customerId": "DEMO-CUST-002",
+      "name": "Sample Customer 02",
+      "phone": "",
+      "email": "",
+      "amount": 12000,
+      "daysOverdue": 12,
+      "dueDate": "2026-11-16",
+      "status": "Overdue"
+    },
+    {
+      "invoice": "DEMO-INV-0003",
+      "customerId": "DEMO-CUST-003",
+      "name": "Sample Customer 03",
+      "phone": "",
+      "email": "",
+      "amount": 4600,
+      "daysOverdue": 4,
+      "dueDate": "2026-11-24",
+      "status": "Overdue"
+    },
+    {
+      "invoice": "DEMO-INV-0004",
+      "customerId": "DEMO-CUST-004",
+      "name": "Sample Customer 04",
+      "phone": "",
+      "email": "",
+      "amount": 22000,
+      "daysOverdue": 28,
+      "dueDate": "2026-11-01",
+      "status": "Overdue"
+    },
+    {
+      "invoice": "DEMO-INV-0005",
+      "customerId": "DEMO-CUST-005",
+      "name": "Sample Customer 05",
+      "phone": "",
+      "email": "",
+      "amount": 15750,
+      "daysOverdue": 0,
+      "dueDate": "2026-11-28",
+      "status": "Due soon"
+    },
+    {
+      "invoice": "DEMO-INV-0006",
+      "customerId": "DEMO-CUST-006",
+      "name": "Sample Customer 06",
+      "phone": "",
+      "email": "",
+      "amount": 9200,
+      "daysOverdue": 6,
+      "dueDate": "2026-11-22",
+      "status": "Overdue"
+    },
+    {
+      "invoice": "DEMO-INV-0007",
+      "customerId": "DEMO-CUST-007",
+      "name": "Sample Customer 07",
+      "phone": "",
+      "email": "",
+      "amount": 13200,
+      "daysOverdue": 19,
+      "dueDate": "2026-11-09",
+      "status": "Overdue"
+    },
+    {
+      "invoice": "DEMO-INV-0008",
+      "customerId": "DEMO-CUST-008",
+      "name": "Sample Customer 08",
+      "phone": "",
+      "email": "",
+      "amount": 17800,
+      "daysOverdue": 35,
+      "dueDate": "2026-11-01",
+      "status": "Overdue"
+    },
+    {
+      "invoice": "DEMO-INV-0009",
+      "customerId": "DEMO-CUST-009",
+      "name": "Sample Customer 09",
+      "phone": "",
+      "email": "",
+      "amount": 5400,
+      "daysOverdue": 0,
+      "dueDate": "2026-11-28",
+      "status": "Due soon"
+    },
+    {
+      "invoice": "DEMO-INV-0010",
+      "customerId": "DEMO-CUST-010",
+      "name": "Sample Customer 10",
+      "phone": "",
+      "email": "",
+      "amount": 11000,
+      "daysOverdue": 8,
+      "dueDate": "2026-11-20",
+      "status": "Overdue"
+    },
+    {
+      "invoice": "DEMO-INV-0011",
+      "customerId": "DEMO-CUST-011",
+      "name": "Sample Customer 11",
+      "phone": "",
+      "email": "",
+      "amount": 7600,
+      "daysOverdue": 22,
+      "dueDate": "2026-11-06",
+      "status": "Overdue"
+    },
+    {
+      "invoice": "DEMO-INV-0012",
+      "customerId": "DEMO-CUST-012",
+      "name": "Sample Customer 12",
+      "phone": "",
+      "email": "",
+      "amount": 14900,
+      "daysOverdue": 3,
+      "dueDate": "2026-11-25",
+      "status": "Overdue"
+    }
+  ],
+  "priceHistory": [
+    {
+      "id": "DEMO-PRICE-001",
+      "productId": "DEMO-SKU-001",
+      "name": "Sample Product 01",
+      "date": "2026-11-24",
+      "oldPrice": 700,
+      "newPrice": 725,
+      "changePercent": 3.6,
+      "volumeImpactPercent": 1.4,
+      "marginChangePercent": -0.5,
+      "notes": "Fictional example for interface demonstration only."
+    },
+    {
+      "id": "DEMO-PRICE-002",
+      "productId": "DEMO-SKU-002",
+      "name": "Sample Product 02",
+      "date": "2026-11-23",
+      "oldPrice": 290,
+      "newPrice": 275,
+      "changePercent": -5.2,
+      "volumeImpactPercent": -0.8,
+      "marginChangePercent": 0.8,
+      "notes": "Fictional example for interface demonstration only."
+    },
+    {
+      "id": "DEMO-PRICE-003",
+      "productId": "DEMO-SKU-003",
+      "name": "Sample Product 03",
+      "date": "2026-11-22",
+      "oldPrice": 850,
+      "newPrice": 875,
+      "changePercent": 2.9,
+      "volumeImpactPercent": 2.2,
+      "marginChangePercent": 1.7,
+      "notes": "Fictional example for interface demonstration only."
+    },
+    {
+      "id": "DEMO-PRICE-004",
+      "productId": "DEMO-SKU-004",
+      "name": "Sample Product 04",
+      "date": "2026-11-21",
+      "oldPrice": 940,
+      "newPrice": 925,
+      "changePercent": -1.6,
+      "volumeImpactPercent": -2.1,
+      "marginChangePercent": 1.2,
+      "notes": "Fictional example for interface demonstration only."
+    },
+    {
+      "id": "DEMO-PRICE-005",
+      "productId": "DEMO-SKU-005",
+      "name": "Sample Product 05",
+      "date": "2026-11-20",
+      "oldPrice": 2100,
+      "newPrice": 2125,
+      "changePercent": 1.2,
+      "volumeImpactPercent": 1.4,
+      "marginChangePercent": -0.5,
+      "notes": "Fictional example for interface demonstration only."
+    },
+    {
+      "id": "DEMO-PRICE-006",
+      "productId": "DEMO-SKU-006",
+      "name": "Sample Product 06",
+      "date": "2026-11-19",
+      "oldPrice": 390,
+      "newPrice": 375,
+      "changePercent": -3.8,
+      "volumeImpactPercent": -0.8,
+      "marginChangePercent": 0.8,
+      "notes": "Fictional example for interface demonstration only."
+    },
+    {
+      "id": "DEMO-PRICE-007",
+      "productId": "DEMO-SKU-007",
+      "name": "Sample Product 07",
+      "date": "2026-11-18",
+      "oldPrice": 380,
+      "newPrice": 405,
+      "changePercent": 6.6,
+      "volumeImpactPercent": 2.2,
+      "marginChangePercent": 1.7,
+      "notes": "Fictional example for interface demonstration only."
+    },
+    {
+      "id": "DEMO-PRICE-008",
+      "productId": "DEMO-SKU-008",
+      "name": "Sample Product 08",
+      "date": "2026-11-17",
+      "oldPrice": 700,
+      "newPrice": 685,
+      "changePercent": -2.1,
+      "volumeImpactPercent": -2.1,
+      "marginChangePercent": 1.2,
+      "notes": "Fictional example for interface demonstration only."
+    }
+  ],
+  "recentSales": [
+    {
+      "id": "DEMO-SALE-0001",
+      "date": "2026-11-24",
+      "customer": "Sample Customer 01",
+      "product": "Sample Product 01",
+      "quantity": 2,
+      "total": 1400
+    },
+    {
+      "id": "DEMO-SALE-0002",
+      "date": "2026-11-23",
+      "customer": "Sample Customer 02",
+      "product": "Sample Product 02",
+      "quantity": 3,
+      "total": 870
+    },
+    {
+      "id": "DEMO-SALE-0003",
+      "date": "2026-11-22",
+      "customer": "Sample Customer 03",
+      "product": "Sample Product 03",
+      "quantity": 4,
+      "total": 3400
+    },
+    {
+      "id": "DEMO-SALE-0004",
+      "date": "2026-11-21",
+      "customer": "Sample Customer 04",
+      "product": "Sample Product 04",
+      "quantity": 5,
+      "total": 4700
+    },
+    {
+      "id": "DEMO-SALE-0005",
+      "date": "2026-11-20",
+      "customer": "Sample Customer 05",
+      "product": "Sample Product 05",
+      "quantity": 1,
+      "total": 2100
+    },
+    {
+      "id": "DEMO-SALE-0006",
+      "date": "2026-11-19",
+      "customer": "Sample Customer 06",
+      "product": "Sample Product 06",
+      "quantity": 2,
+      "total": 780
+    },
+    {
+      "id": "DEMO-SALE-0007",
+      "date": "2026-11-18",
+      "customer": "Sample Customer 07",
+      "product": "Sample Product 07",
+      "quantity": 3,
+      "total": 1140
+    },
+    {
+      "id": "DEMO-SALE-0008",
+      "date": "2026-11-17",
+      "customer": "Sample Customer 08",
+      "product": "Sample Product 08",
+      "quantity": 4,
+      "total": 2800
+    },
+    {
+      "id": "DEMO-SALE-0009",
+      "date": "2026-11-16",
+      "customer": "Sample Customer 09",
+      "product": "Sample Product 01",
+      "quantity": 5,
+      "total": 3500
+    },
+    {
+      "id": "DEMO-SALE-0010",
+      "date": "2026-11-15",
+      "customer": "Sample Customer 10",
+      "product": "Sample Product 02",
+      "quantity": 1,
+      "total": 290
+    },
+    {
+      "id": "DEMO-SALE-0011",
+      "date": "2026-11-14",
+      "customer": "Sample Customer 11",
+      "product": "Sample Product 03",
+      "quantity": 2,
+      "total": 1700
+    },
+    {
+      "id": "DEMO-SALE-0012",
+      "date": "2026-11-13",
+      "customer": "Sample Customer 12",
+      "product": "Sample Product 04",
+      "quantity": 3,
+      "total": 2820
+    },
+    {
+      "id": "DEMO-SALE-0013",
+      "date": "2026-11-12",
+      "customer": "Sample Customer 13",
+      "product": "Sample Product 05",
+      "quantity": 4,
+      "total": 8400
+    },
+    {
+      "id": "DEMO-SALE-0014",
+      "date": "2026-11-11",
+      "customer": "Sample Customer 14",
+      "product": "Sample Product 06",
+      "quantity": 5,
+      "total": 1950
+    },
+    {
+      "id": "DEMO-SALE-0015",
+      "date": "2026-11-10",
+      "customer": "Sample Customer 15",
+      "product": "Sample Product 07",
+      "quantity": 1,
+      "total": 380
+    },
+    {
+      "id": "DEMO-SALE-0016",
+      "date": "2026-11-09",
+      "customer": "Sample Customer 16",
+      "product": "Sample Product 08",
+      "quantity": 2,
+      "total": 1400
+    },
+    {
+      "id": "DEMO-SALE-0017",
+      "date": "2026-11-08",
+      "customer": "Sample Customer 17",
+      "product": "Sample Product 01",
+      "quantity": 3,
+      "total": 2100
+    },
+    {
+      "id": "DEMO-SALE-0018",
+      "date": "2026-11-07",
+      "customer": "Sample Customer 18",
+      "product": "Sample Product 02",
+      "quantity": 4,
+      "total": 1160
+    },
+    {
+      "id": "DEMO-SALE-0019",
+      "date": "2026-11-06",
+      "customer": "Sample Customer 19",
+      "product": "Sample Product 03",
+      "quantity": 5,
+      "total": 4250
+    },
+    {
+      "id": "DEMO-SALE-0020",
+      "date": "2026-11-25",
+      "customer": "Sample Customer 20",
+      "product": "Sample Product 04",
+      "quantity": 1,
+      "total": 940
+    }
+  ],
+  "inventory": [
+    {
+      "id": "DEMO-SKU-001",
+      "name": "Sample Product 01",
+      "skuCount": 1,
+      "category": "General merchandise",
+      "revenue": 70000,
+      "units": 100,
+      "price": 700,
+      "markup": 37,
+      "stock": 42,
+      "reorder": 24
+    },
+    {
+      "id": "DEMO-SKU-002",
+      "name": "Sample Product 02",
+      "skuCount": 1,
+      "category": "Packaged foods",
+      "revenue": 58000,
+      "units": 200,
+      "price": 290,
+      "markup": 39,
+      "stock": 65,
+      "reorder": 35
+    },
+    {
+      "id": "DEMO-SKU-003",
+      "name": "Sample Product 03",
+      "skuCount": 1,
+      "category": "Household goods",
+      "revenue": 51000,
+      "units": 60,
+      "price": 850,
+      "markup": 41,
+      "stock": 28,
+      "reorder": 20
+    },
+    {
+      "id": "DEMO-SKU-004",
+      "name": "Sample Product 04",
+      "skuCount": 1,
+      "category": "Apparel",
+      "revenue": 47000,
+      "units": 50,
+      "price": 940,
+      "markup": 43,
+      "stock": 32,
+      "reorder": 18
+    },
+    {
+      "id": "DEMO-SKU-005",
+      "name": "Sample Product 05",
+      "skuCount": 1,
+      "category": "Electronics",
+      "revenue": 42000,
+      "units": 20,
+      "price": 2100,
+      "markup": 45,
+      "stock": 14,
+      "reorder": 10
+    },
+    {
+      "id": "DEMO-SKU-006",
+      "name": "Sample Product 06",
+      "skuCount": 1,
+      "category": "Personal care",
+      "revenue": 39000,
+      "units": 100,
+      "price": 390,
+      "markup": 47,
+      "stock": 52,
+      "reorder": 25
+    },
+    {
+      "id": "DEMO-SKU-007",
+      "name": "Sample Product 07",
+      "skuCount": 1,
+      "category": "Packaged foods",
+      "revenue": 38000,
+      "units": 100,
+      "price": 380,
+      "markup": 49,
+      "stock": 72,
+      "reorder": 40
+    },
+    {
+      "id": "DEMO-SKU-008",
+      "name": "Sample Product 08",
+      "skuCount": 1,
+      "category": "Household goods",
+      "revenue": 35000,
+      "units": 50,
+      "price": 700,
+      "markup": 51,
+      "stock": 36,
+      "reorder": 20
+    },
+    {
+      "id": "DEMO-SKU-009",
+      "name": "Sample Product 09",
+      "category": "General merchandise",
+      "stock": 6,
+      "reorder": 12,
+      "price": 925
+    },
+    {
+      "id": "DEMO-SKU-010",
+      "name": "Sample Product 10",
+      "category": "Apparel",
+      "stock": 22,
+      "reorder": 15,
+      "price": 1000
+    },
+    {
+      "id": "DEMO-SKU-011",
+      "name": "Sample Product 11",
+      "category": "Personal care",
+      "stock": 0,
+      "reorder": 8,
+      "price": 1075
+    },
+    {
+      "id": "DEMO-SKU-012",
+      "name": "Sample Product 12",
+      "category": "Electronics",
+      "stock": 14,
+      "reorder": 16,
+      "price": 1150
+    },
+    {
+      "id": "DEMO-SKU-013",
+      "name": "Sample Product 13",
+      "category": "Household goods",
+      "stock": 31,
+      "reorder": 20,
+      "price": 1225
+    },
+    {
+      "id": "DEMO-SKU-014",
+      "name": "Sample Product 14",
+      "category": "Packaged foods",
+      "stock": 4,
+      "reorder": 10,
+      "price": 1300
+    },
+    {
+      "id": "DEMO-SKU-015",
+      "name": "Sample Product 15",
+      "category": "General merchandise",
+      "stock": 18,
+      "reorder": 18,
+      "price": 1375
+    },
+    {
+      "id": "DEMO-SKU-016",
+      "name": "Sample Product 16",
+      "category": "Apparel",
+      "stock": 9,
+      "reorder": 12,
+      "price": 1450
+    }
+  ],
+  "customers": [
+    {
+      "id": "DEMO-CUST-001",
+      "name": "Sample Customer 01",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-002",
+      "name": "Sample Customer 02",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-003",
+      "name": "Sample Customer 03",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-004",
+      "name": "Sample Customer 04",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-005",
+      "name": "Sample Customer 05",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-006",
+      "name": "Sample Customer 06",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-007",
+      "name": "Sample Customer 07",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-008",
+      "name": "Sample Customer 08",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-009",
+      "name": "Sample Customer 09",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-010",
+      "name": "Sample Customer 10",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-011",
+      "name": "Sample Customer 11",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-012",
+      "name": "Sample Customer 12",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-013",
+      "name": "Sample Customer 13",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-014",
+      "name": "Sample Customer 14",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-015",
+      "name": "Sample Customer 15",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-016",
+      "name": "Sample Customer 16",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-017",
+      "name": "Sample Customer 17",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-018",
+      "name": "Sample Customer 18",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-019",
+      "name": "Sample Customer 19",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-020",
+      "name": "Sample Customer 20",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-021",
+      "name": "Sample Customer 21",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-022",
+      "name": "Sample Customer 22",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-023",
+      "name": "Sample Customer 23",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-024",
+      "name": "Sample Customer 24",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-025",
+      "name": "Sample Customer 25",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-026",
+      "name": "Sample Customer 26",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-027",
+      "name": "Sample Customer 27",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-028",
+      "name": "Sample Customer 28",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-029",
+      "name": "Sample Customer 29",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-030",
+      "name": "Sample Customer 30",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-031",
+      "name": "Sample Customer 31",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-032",
+      "name": "Sample Customer 32",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-033",
+      "name": "Sample Customer 33",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-034",
+      "name": "Sample Customer 34",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-035",
+      "name": "Sample Customer 35",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-036",
+      "name": "Sample Customer 36",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-037",
+      "name": "Sample Customer 37",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-038",
+      "name": "Sample Customer 38",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-039",
+      "name": "Sample Customer 39",
+      "email": "",
+      "phone": ""
+    },
+    {
+      "id": "DEMO-CUST-040",
+      "name": "Sample Customer 40",
+      "email": "",
+      "phone": ""
+    }
+  ]
+}

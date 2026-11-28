@@ -1,0 +1,41 @@
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+.secrets/
+secrets/
+**/secrets/**
+credentials.json
+credentials.*.json
+*-credentials.json
+*_credentials.json
+*service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+
+# Private business exports and databases
+*.csv
+*.xls
+*.xlsx
+*.xlsm
+*.db
+*.sqlite
+*.sqlite3
+*.parquet
+*.bak
+/backups/
+/data/
+
+# Live dashboard data must never be committed to this public repository
+/public/data/*.json
+!/public/data/dashboard.demo.json
+
+# Build/runtime noise
+node_modules/
+__pycache__/
+*.py[cod]
+.DS_Store

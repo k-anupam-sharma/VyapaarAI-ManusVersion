@@ -1,0 +1,51 @@
+const paths = {
+  dashboard:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  chart:'<path d="M4 3v17h17M8 15v-4m5 4V7m5 8V4"/>',
+  box:'<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 5v9l9 5 9-5V8M12 13v9M7 5.8l9 5"/>',
+  wallet:'<path d="M20 8V6a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15v10H5a3 3 0 0 1-3-3V7M20 12h-5v4h5"/><circle cx="16.5" cy="14" r=".4"/>',
+  sparkles:'<path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3ZM20 2v4m-2-2h4"/>',
+  tag:'<path d="M21 12 12 21 3 12V3h9l9 9Z"/><circle cx="8" cy="8" r="1.5"/>',
+  trend:'<path d="m3 17 6-6 4 4 8-10M15 5h6v6"/>',
+  truck:'<path d="M3 5h11v12H3V5Zm11 5h4l3 4v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',
+  device:'<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M8 9v6m4-8v10m4-8v6"/>',
+  settings:'<path d="m9 3-1 3-3 1-2 3 2 2-1 3 3 2 3-1 2 2 3-1 1-3 3-1 2-3-2-2 1-3-3-2-3 1-2-2-3 1Z"/><circle cx="12" cy="12" r="3"/>',
+  help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2l-1.5 1v1m0 3h.01"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+  moon:'<path d="M20.9 13A9 9 0 0 1 11 3a9 9 0 1 0 9.9 10Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4"/>',
+  'arrow-right':'<path d="M4 12h15m-5-5 5 5-5 5"/>',
+  'arrow-up':'<path d="M12 20V4m-6 6 6-6 6 6"/>',
+  'arrow-up-right':'<path d="m5 19 14-14M6 5h13v13"/>',
+  'chevron-right':'<path d="m9 5 7 7-7 7"/>',
+  'chevron-left':'<path d="m15 5-7 7 7 7"/>',
+  chevrons:'<path d="m8 8 4-4 4 4m-8 8 4 4 4-4"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 11h18m-13 5h.01M12 16h.01M16 16h.01"/>',
+  download:'<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  rupee:'<circle cx="12" cy="12" r="9"/><path d="M8 7h8M8 10h8M10 7c5 0 5 6 0 6H8l6 5"/>',
+  orders:'<rect x="7" y="4" width="11" height="16" rx="2"/><path d="M10 4V2h5v2M10 9h5m-5 4h5m-5 4h3M4 7v12"/>',
+  users:'<circle cx="12" cy="7" r="3"/><path d="M6 21v-4a6 6 0 0 1 12 0v4H6Zm-2-9a3 3 0 0 0-1 6m17-6a3 3 0 0 1 1 6M3 21h2m14 0h2"/>',
+  profit:'<path d="M12 3v9h9a9 9 0 1 1-9-9Z"/><path d="M16 3a9 9 0 0 1 5 5h-5V3Z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',
+  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+  mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>',
+  send:'<path d="m3 3 19 8-8 3-3 8L3 3Zm0 0 11 11"/>',
+  phone:'<path d="m5 3 4 1 1 5-3 2a15 15 0 0 0 6 6l2-3 5 1 1 4c0 2-2 3-4 2C9 19 5 15 3 7c-1-2 0-4 2-4Z"/>',
+  check:'<path d="m4 12 5 5L20 6"/>',
+  play:'<path d="m8 4 12 8-12 8V4Z"/>',
+  laptop:'<rect x="5" y="3" width="14" height="12" rx="2"/><path d="m5 15-3 5h20l-3-5M10 18h4"/>',
+  shirt:'<path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c-2 4-6 4-8 0Z"/>',
+  food:'<path d="M4 2v7a3 3 0 0 0 6 0V2M7 2v20m10 0V2c4 0 4 10 0 10"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  connection:'<path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8 16a6 6 0 0 1 8 0M12 20h.01"/>',
+  language:'<path d="M3 5h12M9 3v2m-4 0c1 6 5 9 10 11M13 5c-1 6-5 9-10 11m11 5 4-11 4 11m-6-4h4"/>',
+  history:'<path d="M3 11a9 9 0 1 1 2 7M3 4v7h7m2-5v6l4 2"/>',
+  save:'<path d="M4 3h14l3 3v15H3V3h1Zm3 0v6h10V3M7 21v-8h10v8"/>'
+};
+export function icon(name, cls = '') {
+  return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.box}</svg>`;
+}
+export function hydrateIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
+}
