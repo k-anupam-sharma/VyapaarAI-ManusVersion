@@ -1,7 +1,8 @@
-# Secrets and credentials
+# Local environments and secrets (.env.example is for placeholders only)
 .env
 .env.*
 !.env.example
+!.env.template
 .secrets/
 secrets/
 **/secrets/**
@@ -17,7 +18,7 @@ credentials.*.json
 *.jks
 *.keystore
 
-# Private business exports and databases
+# Private source exports and local business records
 *.csv
 *.xls
 *.xlsx
@@ -30,7 +31,7 @@ credentials.*.json
 /backups/
 /data/
 
-# Live dashboard data must never be committed to this public repository
+# Full imported dashboard data may contain personal or commercially sensitive information
 /public/data/*.json
 !/public/data/dashboard.demo.json
 

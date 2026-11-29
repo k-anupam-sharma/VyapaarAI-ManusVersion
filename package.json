@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "start": "python3 scripts/serve.py",
-    "check": "node --check public/app.js && node --check public/pages.js && node --check public/charts.js && node --check public/icons.js && node scripts/check.mjs"
+    "check": "node --check public/app.js && node --check public/pages.js && node --check public/charts.js && node --check public/icons.js && node scripts/check.mjs && node --check public/voice-calls.js",
+    "test:calls": "python3 -m unittest discover -s scripts -p 'test_calls.py' -v"
   }
 }

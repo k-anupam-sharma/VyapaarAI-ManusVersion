@@ -1,3 +1,4 @@
+import {initCallControls, openAgentCall} from './voice-calls.js';
 import {icon, hydrateIcons} from './icons.js';
 import {escapeHtml as e, money, number, pct, dateLabel} from './charts.js';
 import {routes,home,sales,inventory,collections,pricing,growth,suppliers,advisor,merchantBox,settings,help,renderDataTable,scenarioResults,savedScenarios,totals,salesConfigs,purchaseConfigs} from './pages.js';
@@ -59,7 +60,7 @@ function showModal(title,body,actions='') {
 function sourceDetails() {
   if(isDemo()) {
     const t=totals(data);
-    showModal('About the public demo data',`<p>This public preview uses an illustrative synthetic dataset. Names, amounts, product history, dates and operational scores are fictional examples, not real company records or performance.</p><div class="modal-details"><div><span>Demo sales period</span><strong>${dateLabel(data.provenance.salesStart)} – ${dateLabel(data.provenance.salesEnd)}</strong></div><div><span>Illustrative revenue</span><strong>${money(t.revenue,false)}</strong></div><div><span>Illustrative sale lines</span><strong>${number(t.orders)}</strong></div><div><span>Sample customer entries</span><strong>${number(data.customers.length)}</strong></div><div><span>Sample supplier entries</span><strong>${number(data.suppliers.length)}</strong></div><div><span>Sample receivables</span><strong>${number(data.receivables.length)}</strong></div></div><p style="margin-top:17px">No private customer or supplier contacts, source business exports, live integrations or current market data are included. This site does not connect to a business system.</p>`, `<button class="btn-primary" data-action="close-modal">Understood ${icon('check')}</button>`);
+    showModal('About the public demo data',`<p>This public preview uses an illustrative synthetic dataset. Names, amounts, product history, dates and operational scores are fictional examples, not real company records or performance.</p><div class="modal-details"><div><span>Demo sales period</span><strong>${dateLabel(data.provenance.salesStart)} – ${dateLabel(data.provenance.salesEnd)}</strong></div><div><span>Illustrative revenue</span><strong>${money(t.revenue,false)}</strong></div><div><span>Illustrative sale lines</span><strong>${number(t.orders)}</strong></div><div><span>Sample customer entries</span><strong>${number(data.customers.length)}</strong></div><div><span>Sample supplier entries</span><strong>${number(data.suppliers.length)}</strong></div><div><span>Sample receivables</span><strong>${number(data.receivables.length)}</strong></div></div><p style="margin-top:17px">No private customer or supplier contacts, source business exports or current market data are included. Analytics are fictional examples; the owner-only Bolna calling feature is separate from these demo records.</p>`, `<button class="btn-primary" data-action="close-modal">Understood ${icon('check')}</button>`);
     return;
   }
   const t=totals(data),s=data.snapshot;
@@ -91,6 +92,7 @@ const setupInfo={
   'ElevenLabs':{fields:['ElevenLabs API key (server-only)','Chosen voice ID / conversational agent configuration','Streaming audio adapter and input microphone permissions','Locale support and session limits'],text:'Give the AI Advisor its intended conversational voice. The browser voice demonstration here is separate from ElevenLabs and does not use provider credentials.'}
 };
 function integrationSetup(name) {
+  if(name==='Bolna AI'){ $('modal').close();openAgentCall('collections');return; }
   const info=setupInfo[name];if(!info)return;
   showModal(`${e(name)} · connection requirements`,`<p>${info.text}</p><div class="timeline">${info.fields.map((x,i)=>`<div class="timeline-item"><strong>${i+1}. ${e(x)}</strong></div>`).join('')}</div><p>No connection has been established. Store provider secrets in a protected backend environment, never in this static browser app.</p>`, `<a href="/settings" data-route="/settings" class="btn-primary">Integration overview ${icon('arrow-right')}</a>`);
 }
@@ -137,12 +139,12 @@ function getAnswer(question) {
   }
   if(/payment|paid|pay|collect|overdue|follow.up|invoice|भुगतान|पैसे|उधार|பணம்|बकाया/.test(q)) {
     const r=data.receivables[0];
-    return {text:`There is ${money(t.pending)} pending across ${data.receivables.length} ${demo?'fictional sample':'supplied'} invoices. ${t.overdueCount} are marked overdue ${demo?'in the example data':'in the source file'}, totaling ${money(t.overdueAmount)}.\n\nA sample starting point is ${r.name}: ${money(r.amount)} pending, ${r.daysOverdue} example overdue days. The Collections Agent lets you prepare a follow-up and record a local demo outcome. Bolna calling is not connected, so nothing is sent.`,route:'/collections',routeTitle:'Review collection follow-ups'};
+    return {text:`There is ${money(t.pending)} pending across ${data.receivables.length} ${demo?'fictional sample':'supplied'} invoices. ${t.overdueCount} are marked overdue ${demo?'in the example data':'in the source file'}, totaling ${money(t.overdueAmount)}.\n\nA sample starting point is ${r.name}: ${money(r.amount)} pending, ${r.daysOverdue} example overdue days. The Collections Agent lets you prepare a follow-up and record a local demo outcome. To talk with Meera by phone, open Collections and use Call Meera. The real calling feature requires owner sign-in, an entered phone number and explicit consent; these sample invoices never trigger automatic calls.`,route:'/collections',routeTitle:'Review collection follow-ups'};
   }
   if(/inventory|stock|reorder|product|स्टॉक|सामान|माल/.test(q))return {text:`The ${demo?'fictional demo':'business'} catalog contains ${data.inventory.length} SKUs. ${t.lowStock} are below the example reorder threshold, including ${t.outOfStock} with no stock.\n\n${demo?'All product names, quantities and thresholds are synthetic examples, not live inventory.':'These are imported inventory quantities, not a live feed.'} Review each threshold before preparing new purchase orders.`,route:'/inventory',routeTitle:'Check your inventory'};
   if(/price|pricing|competitor|market|दाम/.test(q))return {text:`The Price Advisor can help you review ${data.priceHistory.length} ${demo?'synthetic historical example':'supplied historical'} price records and prepare a product research brief.\n\nLive competitor research requires Anakin, which is not connected. I won’t invent competitor prices. You can inspect the illustrative volume/margin examples, then use the Growth Simulator to explore a new price.`,route:'/pricing',routeTitle:'Open the Price Advisor'};
   if(/hello|hi\b|namaste|नमस्ते|வணக்கம்|नमस्कार/.test(q))return {text:`Hello ${state.profile.name.split(' ')[0]}! I’m your ${demo?'synthetic-data demo':'data-grounded'} preview advisor. I can help you explore sales, collections, suppliers, inventory or a price scenario.\n\nI use ${demo?'fictional sample values':'imported files'} and topic routing, not a live language model or Genie connection. What would you like to understand?`};
-  if(demo)return {text:`This public preview is powered by an illustrative synthetic dataset. It shows ${number(t.orders)} fictional sale-line records and ${money(t.revenue)} in sample revenue; gross profit is a modeled ${money(t.grossProfit)} (${pct(t.grossMargin)} margin).\n\nThe customer and supplier names, sales, receivables, inventory, pricing history and performance metrics are all examples, not real business records. No provider integrations are connected. Ask me to explore sales, pricing, growth, suppliers, inventory or collections.`,route:'/sales',routeTitle:'See the demo analytics'};
+  if(demo)return {text:`This public preview is powered by an illustrative synthetic dataset. It shows ${number(t.orders)} fictional sale-line records and ${money(t.revenue)} in sample revenue; gross profit is a modeled ${money(t.grossProfit)} (${pct(t.grossMargin)} margin).\n\nThe customer and supplier names, sales, receivables, inventory, pricing history and performance metrics are all examples, not real business records. Bolna phone conversations are available separately for the authorized owner; the analytics and this text advisor remain demos. Ask me to explore sales, pricing, growth, suppliers, inventory or collections.`,route:'/sales',routeTitle:'See the demo analytics'};
   return {text:`Here’s the bigger picture: your sales CSV contains ${number(t.orders)} sale-line records and ${money(t.revenue)} revenue. Markup-based gross profit is ${money(t.grossProfit)} (${pct(t.grossMargin)} margin).\n\nI’m a rule-based preview assistant. I can route you to sales, pricing, growth, suppliers, inventory or collections — try asking about one of those topics.`,route:'/sales',routeTitle:'See the sales analytics'};
 }
 function sendQuestion(question) {
@@ -252,10 +254,10 @@ function chartHover(event) {
   tip.hidden=false;tip.style.left=`${Math.max(18,Math.min(82,8+i/Math.max(rows.length-1,1)*86))}%`;tip.style.top='35px';
 }
 async function boot() {
-  hydrateIcons();bindEvents();setProfile();
+  hydrateIcons();bindEvents();initCallControls();setProfile();
   if(stored('dark',false)){document.body.classList.add('dark');$('themeToggle').innerHTML=icon('sun');}
   try {
-    let response=await fetch('/data/dashboard.json');if(!response.ok)response=await fetch('/data/dashboard.demo.json');if(!response.ok)throw new Error('Data could not be loaded');
+    let response=await fetch('/data/dashboard.demo.json');if(!response.ok)throw new Error('Data could not be loaded');
     data=await response.json();
     if(!data.snapshot||!Array.isArray(data.salesSeries)||!data.inventory)throw new Error('Imported data is incomplete');
     $('navOverdue').textContent=String(totals(data).overdueCount);

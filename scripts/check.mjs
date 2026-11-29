@@ -44,4 +44,18 @@ if(fs.existsSync(manifestPath)) {
   const manifest=JSON.parse(fs.readFileSync(manifestPath,'utf8'));
   assert.deepEqual(manifest.routes.map(r=>r.path),pages.routes.map(r=>r.path));
 }
-console.log('All public demo checks passed. No browser testing performed.');
+assert(pages.collections(data,state).includes('data-call-agent="collections"'));
+assert(pages.sales(data,state).includes('data-call-agent="ledger"'));
+assert(pages.suppliers(data,state).includes('data-call-agent="supplier"'));
+for(const page of ['advisor','settings']) {
+  const html=pages[page](data,state);
+  for(const role of ['collections','ledger','supplier'])assert(html.includes(`data-call-agent="${role}"`));
+}
+for(const file of ['app.js','pages.js','voice-calls.js','index.html']) {
+  const source=fs.readFileSync(new URL(`../public/${file}`,import.meta.url),'utf8');
+  assert(!/bn-[a-f0-9]{20,}/i.test(source),`${file} must not embed a Bolna credential`);
+  assert(!/BOLNA_API_KEY|BOLNA_AGENT_ID_/.test(source),`${file} must not access protected environment values`);
+}
+assert(!fs.existsSync(new URL('../public/data/dashboard.json',import.meta.url)),'raw imported data must not be publishable');
+assert(!fs.existsSync(new URL('../public/data/kpis.json',import.meta.url)),'raw KPI snapshot must not be publishable');
+console.log('All demo, privacy and calling-entry source checks passed. Browser checks are separate.');
