@@ -1,42 +1,40 @@
-# Local environments and secrets (.env.example is for placeholders only)
+# Secrets
 .env
-.env.*
+*.env
 !.env.example
-!.env.template
-.secrets/
-secrets/
-**/secrets/**
-credentials.json
-credentials.*.json
-*-credentials.json
-*_credentials.json
-*service-account*.json
-*.pem
-*.key
-*.p12
-*.pfx
+backend/.env
+local.properties
+keystore.properties
 *.jks
 *.keystore
 
-# Private source exports and local business records
-*.csv
-*.xls
-*.xlsx
-*.xlsm
-*.db
-*.sqlite
-*.sqlite3
-*.parquet
-*.bak
-/backups/
-/data/
+# Android / Gradle
+.gradle/
+build/
+*/build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
 
-# Full imported dashboard data may contain personal or commercially sensitive information
-/public/data/*.json
-!/public/data/dashboard.demo.json
-
-# Build/runtime noise
-node_modules/
-__pycache__/
-*.py[cod]
+# IDE
+.idea/
+*.iml
 .DS_Store
+
+# Raw dataset archive (extracted CSVs are kept)
+datasets/datasets.zip
+
+# Backend runtime state (users, calls, approval decisions, research cache)
+backend/state/
+__pycache__/
+*.pyc
+
+# Kotlin / local scratch
+.kotlin/
+docs/dev-notes.md
+
+# Business datasets are not published in this public repository (add them locally)
+datasets/*.csv
+datasets/aligned/*.csv

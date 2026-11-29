@@ -1,522 +1,754 @@
-# Vyapaar AI — SME Business Intelligence Dashboard
+# Vyapaar AI — Android App
 
-Vyapaar AI is a business intelligence and management platform for Indian small and medium enterprises (SMEs). It brings sales analytics, inventory, collections, pricing, growth planning and supplier management into one responsive dashboard, with five AI agents built around them. Owner-authorized users can also start real **Bolna AI phone conversations** with three of those agents.
+**An AI business partner for Indian SMEs, in your pocket.** This branch contains the native Android app for Vyapaar AI and the FastAPI backend it talks to. The app turns a shop's sales, inventory, supplier and receivables data into decisions. It brings together five specialist AI agents and one Boss Agent you can talk to, and it can place real AI voice calls to collect dues, follow up with suppliers, or walk the owner through pending ledger entries.
 
-**Merchant AI Box** is the hardware side of the same platform: a Raspberry Pi 4 voice assistant that gives owners hands-free access to Vyapaar AI. It is not a separate product. In this repository it appears as a labeled browser simulation.
+> **Branches in this repository**
+> - [`webapp`](../../tree/webapp): the responsive web dashboard (Python server, HTML/CSS/JS).
+> - **`mobile-app`** (this branch): the native Android app (Kotlin + Jetpack Compose) and its FastAPI backend.
+>
+> Both are front ends for the same Vyapaar AI platform and agent team. **Merchant AI Box**, a Raspberry Pi 4 voice device, is planned as a third interface.
 
-> **About the data in this repository:** every dashboard figure, name and transaction comes from an illustrative **synthetic demo dataset**. No real business records, customer/supplier contact details, credentials or private development history are included.
+Built for a hackathon. Kotlin 2.0 · Jetpack Compose (Material 3) · Retrofit/OkHttp · Python FastAPI · Databricks · Anakin · Bolna AI · ElevenLabs.
 
 ---
 
 ## Table of contents
 
-1. [Features at a glance](#features-at-a-glance)
-2. [The five AI agents](#the-five-ai-agents)
-3. [System architecture](#system-architecture)
-4. [How a voice call works](#how-a-voice-call-works)
-5. [Owner sign-in flow](#owner-sign-in-flow)
-6. [Call request validation](#call-request-validation)
-7. [Call status lifecycle](#call-status-lifecycle)
-8. [Growth Simulator model](#growth-simulator-model)
-9. [Project structure](#project-structure)
-10. [Getting started](#getting-started)
-11. [Configuration](#configuration)
-12. [API reference](#api-reference)
-13. [Testing](#testing)
-14. [Deployment](#deployment)
-15. [Data and security safeguards](#data-and-security-safeguards)
-16. [Current scope and limitations](#current-scope-and-limitations)
-17. [Roadmap](#roadmap)
+1. [What the app does](#what-the-app-does)
+2. [The agents](#the-agents)
+3. [Platform overview](#platform-overview)
+4. [App architecture](#app-architecture)
+5. [Screens and navigation](#screens-and-navigation)
+6. [Backend architecture](#backend-architecture)
+7. [Data source selection](#data-source-selection)
+8. [Voice calls with Bolna](#voice-calls-with-bolna)
+9. [AI Advisor: chat routing](#ai-advisor-chat-routing)
+10. [AI Advisor: live voice](#ai-advisor-live-voice)
+11. [Price Advisor](#price-advisor)
+12. [Growth Simulator](#growth-simulator)
+13. [Approvals](#approvals)
+14. [Dataset and date alignment](#dataset-and-date-alignment)
+15. [Repository layout](#repository-layout)
+16. [Getting started](#getting-started)
+17. [Configuration](#configuration)
+18. [Backend API reference](#backend-api-reference)
+19. [Security model](#security-model)
+20. [Known limitations](#known-limitations)
+21. [Roadmap](#roadmap)
+22. [Tech stack](#tech-stack)
 
 ---
 
-## Features at a glance
+## What the app does
 
-| Area | What it does | Status in this release |
-| --- | --- | --- |
-| Dashboard | KPI cards, revenue and gross-profit trends, collection analytics, top products, purchase vs. sales charts | Working (demo data) |
-| Sales analytics | Weekly trends, category breakdown, searchable sale records, CSV export | Working (demo data) |
-| Inventory | Stock levels, reorder thresholds, low/out-of-stock filters | Working (demo data) |
-| Collections Agent | Receivables, overdue tracking, follow-up drafts, payment commitments, **Call Meera** | Live Bolna calling; outcomes stored in the browser |
-| Price Advisor | Price-change history with volume/margin impact, research-brief preparation | Working; live competitor scraping (Anakin) not connected |
-| Growth Simulator | What-if price and demand scenarios with revenue, gross profit and margin estimates | Working |
-| Supplier Intelligence | Reliability scores, purchase spend, PO counts, supplier records, **Call Aarav** | Live Bolna calling |
-| AI Advisor (Boss Agent) | Conversational assistant that routes questions to the right specialist; browser voice input/output | Rule-based preview |
-| Merchant AI Box | Hardware interface concept, multilingual voice demo, simulated device session | Simulated |
-| Settings & Help | Business profile, integration overview, voice-calling team, guidance | Working |
-
-The app supports light and dark themes, global search (`Ctrl/⌘ + K`), and layouts for desktop, tablet and mobile. Currency uses Indian lakh/crore formatting.
+| Area | What the owner gets |
+| --- | --- |
+| **Dashboard** | Revenue, gross profit, pending collections and low-stock KPIs, with daily/weekly/all-period views, comparisons with the previous period, a sales chart and top products |
+| **Agents hub** | Every agent, its status (online/offline) and the technology behind it |
+| **AI Advisor** | Text chat that routes questions to the right agent, plus a live voice conversation (ElevenLabs) |
+| **Price Advisor** | Live competitor price search for a product, with min/avg/max, % gap from your price, and source links |
+| **Growth Simulator** | A ±x% price what-if for all products or one category, using demand elasticity from your own price history |
+| **Suppliers** | Reliability, spend, purchase orders, low-stock items, interaction history and **Call via Aarav** |
+| **Collections** | Overdue invoices ranked by urgency and risk, customer risk profile, follow-up history and **Call via Meera** |
+| **Ledger** | Books summary (sales, purchases, expenses, net), pending entries and **Ask Priya to call me** |
+| **Calls centre** | Every Bolna call tracked live until it finishes, with status, transcript, extracted data and recording link |
+| **Approvals** | Actions proposed by agents that need the owner's approval or rejection |
+| **Profile** | Business details, backend URL, data source and integration status |
 
 ---
 
-## The five AI agents
-
-The **AI Advisor** is the central orchestration agent. It keeps business context across the four specialists and hands each question to the right one. Three agents can also hold real phone conversations through Bolna AI.
+## The agents
 
 ```mermaid
 flowchart TD
-    Owner([SME owner]) -->|Asks a question by text or voice| Advisor
-    Box([Merchant AI Box<br/>Raspberry Pi 4]) -.->|Same platform, hardware interface| Advisor
+    Owner([SME owner]) -->|Types or talks| Advisor{{"AI Advisor<br/>Boss Agent"}}
+    Box([Merchant AI Box<br/>planned]) -.-> Advisor
 
-    Advisor{{"AI Advisor<br/>Boss Agent"}}
-    Advisor -->|Pricing questions| Price["Price Advisor"]
-    Advisor -->|What-if decisions| Growth["Growth Simulator"]
-    Advisor -->|Vendor questions| Supplier["Supplier Intelligence"]
-    Advisor -->|Payment follow-ups| Collect["Collections Agent"]
+    Advisor -->|"competitor / market price"| Price["Price Advisor"]
+    Advisor -->|"what if +10%?"| Growth["Growth Simulator"]
+    Advisor -->|"supplier, PO, stock"| Supplier["Supplier Intelligence"]
+    Advisor -->|"payments, dues, udhaar"| Collect["Collection Agent"]
+    Advisor -->|"ledger, khata, hisab"| Ledger["Ledger Agent"]
+    Advisor -->|"approvals"| Appr["Approvals queue"]
 
-    Price --- Anakin[("Anakin<br/>competitor research")]
-    Advisor --- Genie[("Databricks Genie<br/>analytics")]
-    Advisor --- Eleven[("ElevenLabs<br/>advisor voice")]
+    Price --- Anakin[("Anakin<br/>web search")]
+    Growth --- Data[("Business data<br/>Databricks or dataset")]
+    Advisor --- Eleven[("ElevenLabs<br/>Conversational AI")]
 
-    Collect ==>|Phone call| Meera["Meera<br/>Collections voice agent"]
-    Supplier ==>|Phone call| Aarav["Aarav<br/>Supplier voice agent"]
-    Sales["Sales analytics / ledger"] ==>|Phone call| Priya["Priya<br/>Ledger voice agent"]
-
-    Meera --- Bolna[("Bolna AI<br/>voice calling")]
-    Aarav --- Bolna
-    Priya --- Bolna
+    Supplier ==>|Call| Aarav["Aarav<br/>Bolna voice agent"]
+    Collect ==>|Call| Meera["Meera<br/>Bolna voice agent"]
+    Ledger ==>|Call| Priya["Priya<br/>Bolna voice agent"]
 ```
 
-| Agent | Purpose | Voice agent | Integration |
-| --- | --- | --- | --- |
-| Price Advisor | Compares competitor prices to support pricing decisions | — | Anakin (planned) |
-| Growth Simulator | Estimates the impact of price/demand changes on revenue and gross profit | — | Built-in model |
-| Supplier Intelligence | Organizes and analyzes supplier records and performance | **Aarav** | Bolna AI (live) |
-| Collections Agent | Tracks overdue payments, follow-ups and commitments | **Meera** | Bolna AI (live) |
-| AI Advisor | Orchestrates all agents and keeps shared business context | — | Databricks Genie, ElevenLabs (planned) |
-| Sales / Ledger | Financial and ledger conversations | **Priya** | Bolna AI (live) |
+| Agent | What it does | Powered by |
+| --- | --- | --- |
+| **AI Advisor (Boss Agent)** | Understands the question, delegates to the right specialist, and answers with real numbers. Voice mode is a live, streamed conversation. | ElevenLabs Conversational AI + backend router |
+| **Price Advisor** | Searches the web for competitor prices, extracts only prices that actually appear in the results, and compares them with your price | Anakin |
+| **Growth Simulator** | What-if on your real sales: change the price by ±x% and see estimated revenue, gross profit and margin. Results are always labeled as estimates and list their assumptions. | Business data |
+| **Supplier Intelligence: Aarav** | Supplier performance and purchase-order follow-up calls | Bolna voice agent |
+| **Collection Agent: Meera** | Overdue invoices by risk, and payment follow-up calls | Bolna voice agent |
+| **Ledger Agent: Priya** | Books summary and pending entries. Priya calls the owner to update the books. | Bolna voice agent |
 
 ---
 
-## System architecture
+## Platform overview
 
-The website has a dependency-free browser frontend (HTML, CSS and ES modules) and a small Python standard-library server. The server serves the static assets and a private same-origin API. Credentials stay on the server, and the browser never talks to Bolna directly.
+The Android app holds **no API keys**. It only knows the backend URL, and the backend makes every call to an external service.
 
 ```mermaid
 flowchart LR
-    subgraph Browser["Browser (public assets)"]
-        UI["index.html + app.js<br/>navigation and interactions"]
-        Pages["pages.js<br/>page renderers"]
-        Charts["charts.js / icons.js<br/>SVG charts and icons"]
-        Calls["voice-calls.js<br/>secure call dialog"]
-        Local[("localStorage<br/>profile, scenarios,<br/>demo outcomes")]
-        UI --> Pages --> Charts
-        UI --> Calls
-        UI <--> Local
+    subgraph Phone["Android phone"]
+        App["Vyapaar AI app<br/>Kotlin · Jetpack Compose"]
     end
 
-    subgraph Server["Python server (scripts/serve.py)"]
-        Static["Safe static file serving<br/>public/ only, no listing"]
-        Health["/health"]
-        API["/api/* private routes"]
-        Backend["call_backend.py<br/>auth, CSRF, validation,<br/>rate limits, idempotency"]
-        Memory[("In-memory state<br/>call records, nonces,<br/>rate windows")]
-        API --> Backend <--> Memory
+    subgraph PC["Backend (owner's PC or server)"]
+        API["FastAPI backend<br/>holds all API keys (.env)"]
+        State[("backend/state/<br/>users, calls, approvals,<br/>research history")]
+        DS[("datasets/aligned/<br/>local CSV data")]
+        API <--> State
+        API --> DS
     end
 
-    subgraph External["External services"]
-        Manus["Manus OAuth<br/>identity"]
-        Bolna["Bolna AI API<br/>calls and executions"]
-        Phone(["Recipient phone"])
+    subgraph Cloud["External services"]
+        DB[("Databricks<br/>SQL Statements API")]
+        AN["Anakin<br/>/v1/search"]
+        BO["Bolna AI<br/>/call · /executions"]
+        EL["ElevenLabs<br/>Conversational AI"]
     end
 
-    Env[["Protected environment<br/>BOLNA_API_KEY, agent IDs,<br/>CALLS_OWNER_EMAIL, MANUS_*"]]
+    Callee(["Customer / supplier / owner phone"])
 
-    UI -->|GET pages, assets,<br/>dashboard.demo.json| Static
-    Calls -->|same-origin JSON| API
-    Backend -->|verify identity| Manus
-    Backend -->|POST /call, GET status| Bolna
-    Bolna -->|telephony| Phone
-    Env -.->|read at runtime| Backend
+    App -->|"HTTP JSON (Retrofit)"| API
+    API -->|"optional live data"| DB
+    API --> AN
+    API --> BO
+    BO -->|"real phone call"| Callee
+    BO -.->|"status webhook"| API
+    API -->|"voice session URL"| App
+    App <-->|"WebSocket audio<br/>(no key in app)"| EL
 ```
 
 ---
 
-## How a voice call works
+## App architecture
 
-Opening a call dialog never places a call. A request reaches Bolna only after the owner is signed in and authorized, has entered a valid number, has given explicit consent and has clicked **Place call**.
+The app follows **MVVM** with a small manual dependency container. Screens observe ViewModel state, and all network calls go through one repository that turns errors into readable messages.
+
+```mermaid
+flowchart TD
+    subgraph UI["UI layer (Jetpack Compose + Material 3)"]
+        Screens["Screens<br/>Login, Dashboard, Agents, Advisor,<br/>Price, Growth, Suppliers, Collections,<br/>Ledger, Calls, Approvals, Profile"]
+        Comp["Components<br/>header, KPI cards, chips,<br/>band chart, pill bottom nav, state boxes"]
+        Theme["Theme<br/>colors, Plus Jakarta Sans"]
+        Screens --> Comp --> Theme
+    end
+
+    subgraph VM["State layer"]
+        VMs["ViewModels<br/>LoginViewModel, AdvisorViewModel,<br/>PriceViewModel, GrowthViewModel,<br/>CallSheetViewModel, ApprovalsViewModel,<br/>LoaderViewModel"]
+        UiState["UiState<br/>Loading / Success / Error"]
+        VMs --> UiState
+    end
+
+    subgraph Data["Data layer"]
+        Container["AppContainer<br/>(created in VyapaarApp)"]
+        Session["SessionStore<br/>SharedPreferences:<br/>user, base URL, test phone"]
+        Repo["VyapaarRepository<br/>Result + friendly errors"]
+        Api["VyapaarApi<br/>Retrofit + Gson + OkHttp"]
+        Voice["ElevenLabsVoice<br/>OkHttp WebSocket,<br/>AudioRecord / AudioTrack"]
+        Container --> Session
+        Container --> Repo --> Api
+    end
+
+    Screens --> VMs
+    VMs --> Repo
+    VMs --> Session
+    VMs --> Voice
+    Api -->|HTTP| Backend[("FastAPI backend")]
+    Voice -->|WebSocket| EL[("ElevenLabs")]
+```
+
+**Error handling.** `VyapaarRepository.call { … }` wraps every request and maps failures to messages the owner can act on: the backend's `detail` message, "Can't reach the Vyapaar backend… same Wi-Fi?", or "The backend took too long to respond".
+
+---
+
+## Screens and navigation
+
+The app opens on **Login** the first time, then goes to **Home**. Five tabs sit in a floating pill bottom navigation bar, and agent screens open from Home, Agents or the Advisor.
+
+```mermaid
+flowchart TD
+    Start([App launch]) --> HasUser{"Saved user<br/>in SessionStore?"}
+    HasUser -- No --> Login["Login<br/>name, email, business,<br/>server URL"]
+    HasUser -- Yes --> Home
+    Login --> Home
+
+    subgraph Tabs["Bottom navigation"]
+        Home["Home<br/>Dashboard"]
+        Agents["Agents"]
+        Advisor["Advisor<br/>Chat / Voice"]
+        Calls["Calls"]
+        Profile["Profile"]
+    end
+
+    Home --> Agents
+    Agents --> Price["Price Advisor"]
+    Agents --> Growth["Growth Simulator"]
+    Agents --> Suppliers["Suppliers"]
+    Agents --> Collections["Collections"]
+    Agents --> Ledger["Ledger"]
+    Suppliers --> SupDetail["Supplier detail<br/>supplier/{id}"]
+    Collections --> ColDetail["Collection detail<br/>collection/{id}"]
+    Home --> Approvals["Approvals"]
+    Advisor -.->|"answer links"| Agents
+
+    SupDetail -->|"Call via Aarav"| Sheet["Call confirmation sheet"]
+    ColDetail -->|"Call via Meera"| Sheet
+    Ledger -->|"Ask Priya to call me"| Sheet
+    Sheet -->|"Confirm & call"| Calls
+    Profile -->|Logout| Login
+```
+
+---
+
+## Backend architecture
+
+`backend/app/main.py` is a single FastAPI application. It loads data once at startup, indexes it in memory, and saves user actions as small JSON files in `backend/state/`.
+
+```mermaid
+flowchart LR
+    Req["HTTP request<br/>from app"] --> Routes
+
+    subgraph Routes["FastAPI routes"]
+        R1["health · meta · auth"]
+        R2["dashboard · agents · products"]
+        R3["price-advisor"]
+        R4["growth"]
+        R5["suppliers · collections · ledger"]
+        R6["approvals"]
+        R7["calls · webhooks"]
+        R8["advisor session · context · chat"]
+    end
+
+    subgraph Core["Core"]
+        Cfg["load_env()<br/>backend/.env"]
+        Data["Data class<br/>tables + indexes,<br/>unit cost per product"]
+        Store["jload / jsave<br/>backend/state/*.json"]
+    end
+
+    R2 --> Data
+    R3 --> Anakin[("Anakin")]
+    R3 --> Store
+    R4 --> Data
+    R5 --> Data
+    R6 --> Store
+    R7 --> Bolna[("Bolna")]
+    R7 --> Store
+    R8 --> Eleven[("ElevenLabs")]
+    R8 -->|"routes to"| R2 & R3 & R4 & R5 & R6
+    Cfg -.-> Routes
+```
+
+**Cost basis.** Gross profit uses each product's weighted-average purchase cost (total PO spend ÷ total quantity ordered).
+
+---
+
+## Data source selection
+
+At startup the backend uses live Databricks data if it's configured, and otherwise falls back to the local date-aligned dataset. `/api/health` and the app's Profile screen always show which source is in use.
+
+```mermaid
+flowchart TD
+    S([Backend starts]) --> Q{"DATABRICKS_HOST, TOKEN,<br/>WAREHOUSE_ID, CATALOG,<br/>SCHEMA all set?"}
+    Q -- Yes --> Try["Read all 17 tables via the<br/>Databricks SQL Statements API"]
+    Try -- Success --> Live(["source = databricks"])
+    Try -- Error --> FB["Fall back to datasets/aligned<br/>and record the reason"]
+    Q -- No --> Local["Read datasets/aligned/*.csv"]
+    FB --> LocalOut(["source = local-aligned-dataset"])
+    Local --> LocalOut
+    Live --> Index["Index products, customers,<br/>suppliers, inventory, risk;<br/>compute unit costs"]
+    LocalOut --> Index
+    Index --> Ready(["Serving API"])
+```
+
+Data can be reloaded without restarting by calling `POST /api/admin/reload`.
+
+---
+
+## Voice calls with Bolna
+
+Each call goes through two steps. The app first shows a **preview** of exactly what the agent will be told, and a call is placed only after the owner taps **Confirm & call**.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Owner
-    participant UI as Call dialog (voice-calls.js)
-    participant API as Server API (call_backend.py)
-    participant Manus as Manus OAuth
+    participant App as Android app
+    participant API as FastAPI backend
     participant Bolna as Bolna AI
     participant Phone as Recipient phone
 
-    Owner->>UI: Click "Call Meera / Priya / Aarav"
-    UI->>API: GET /api/calls/session
-    API->>Manus: Verify session JWT and resolve identity
-    Manus-->>API: openId, email
-    API-->>UI: authenticated, authorized, configured, csrfToken
-    Owner->>UI: Enter +country-code number, tick consent, click "Place call"
-    UI->>API: POST /api/calls (agent, recipientPhone, consent, requestId) + CSRF header
-    API->>API: Validate auth, CSRF, body, E.164, rate limit, idempotency
-    API->>Bolna: GET /v2/agent/{id} (read-only carrier check)
-    Bolna-->>API: provider (e.g. Vobiz or trunk)
-    API->>Bolna: POST /call (agent_id from protected env)
-    Bolna-->>API: execution_id, status = queued
-    API-->>UI: executionId, status
-    Bolna->>Phone: Outbound call
-    Phone-->>Owner: Phone rings, conversation with the agent
-    loop Every 5 seconds until a final status (max 15 minutes)
-        UI->>API: GET /api/calls/{executionId}
-        API->>Bolna: GET /executions/{id} (cached for 5 s)
-        API-->>UI: Sanitized status and duration only
+    Owner->>App: Tap "Call via Meera / Aarav" or "Ask Priya to call me"
+    App->>API: POST /api/calls/preview (purpose, target_id, phone)
+    API->>API: Build agent variables from the invoice, PO or ledger
+    API-->>App: Agent name, variables, do-not-dial warning
+    App-->>Owner: Bottom sheet: "What the agent will know"
+    Owner->>App: Enter own number (+91...), tap "Confirm & call"
+    App->>App: Validate E.164 format
+    App->>API: POST /api/calls (confirm = true)
+    API->>API: Check confirmation, E.164, dataset do-not-dial list, agent configured
+    API->>Bolna: POST /call (agent_id, recipient, user_data, from number)
+    Bolna-->>API: execution_id, queued
+    API-->>App: Call record (QUEUED)
+    App->>App: Open the Calls tab
+    Bolna->>Phone: Outbound AI call
+    loop Every 5 s while a call is active
+        App->>API: GET /api/calls
+        API->>Bolna: GET /executions/{id}
+        Bolna-->>API: Status, transcript, extracted data, recording
+        API-->>App: Updated call records
     end
+    Bolna-)API: POST /api/webhooks/bolna (optional, needs a public URL)
 ```
 
-**Agent mapping.** The browser sends only a role key (`collections`, `ledger` or `supplier`). The server maps that key to the real Bolna agent ID from a protected environment variable, so arbitrary agent IDs cannot be injected from the browser.
-
----
-
-## Owner sign-in flow
-
-Calling is limited to the configured project owner. Sign-in uses Manus OAuth with a single-use state nonce tied to the browser.
+### Safety checks before dialing
 
 ```mermaid
 flowchart TD
-    A(["Owner clicks Sign in securely"]) --> B["Browser POST /api/oauth/start<br/>body: window.location.origin"]
-    B --> C{"Origin header matches<br/>the requested origin?"}
-    C -- No --> X1["403 Rejected"]
-    C -- Yes --> D["Server creates a nonce and a<br/>signed, short-lived HttpOnly state cookie"]
-    D --> E["Redirect to Manus /app-auth<br/>appId, redirectUri, state"]
-    E --> F["Owner signs in with Manus"]
-    F --> G["GET /api/oauth/callback<br/>with code and state"]
-    G --> H{"State matches the signed cookie,<br/>not expired, nonce unused?"}
-    H -- No --> X2["400 Invalid or expired state"]
-    H -- Yes --> I["Consume nonce once, then exchange code<br/>via ExchangeToken"]
-    I --> J["GetUserInfo returns openId and email"]
-    J --> K["Issue webdev_app_session<br/>HS256 JWT, 12 h, HttpOnly, Secure"]
-    K --> L["Redirect to fixed path /settings"]
-    L --> M{"Verified email matches<br/>CALLS_OWNER_EMAIL?"}
-    M -- Yes --> N(["Calling unlocked:<br/>CSRF token issued"])
-    M -- No --> O(["Signed in, but calling<br/>stays disabled"])
+    A([POST /api/calls]) --> B{"confirm == true?"}
+    B -- No --> X1["400: Explicit confirmation required"]
+    B -- Yes --> C{"Phone is E.164?<br/>e.g. +919876543210"}
+    C -- No --> X2["400: Invalid phone format"]
+    C -- Yes --> D{"Number appears in the<br/>customer or supplier dataset?"}
+    D -- Yes --> X3["400: Demo number, do-not-dial"]
+    D -- No --> E{"Bolna key and agent ID<br/>configured for this purpose?"}
+    E -- No --> X4["503: Bolna not configured"]
+    E -- Yes --> F{"Target exists?<br/>invoice / PO / ledger"}
+    F -- No --> X5["404: Not found"]
+    F -- Yes --> G["POST Bolna /call"]
+    G -- "HTTP error" --> FAIL(["Call saved as FAILED<br/>with the provider message"])
+    G -- OK --> Q(["Call saved as QUEUED"])
 ```
 
-Each request re-verifies the session cookie: the HS256 signature with `MANUS_JWT_SECRET`, the expiry, `appId == MANUS_PROJECT_ID`, and an `openId` confirmed through `GetUserInfoWithJwt`. Resolved identities are cached for up to 5 minutes.
+### What each agent is told
 
----
+| Agent | Purpose | Variables sent to Bolna |
+| --- | --- | --- |
+| **Meera** | `COLLECTION` | `customer_name`, `shop_name`, `invoice_number`, `amount_due`, `due_date`, `days_overdue`, `part_payment_allowed` |
+| **Aarav** | `SUPPLIER` | `supplier_company`, `contact_person`, `call_purpose`, `item_category`, `po_number`, `quantity_required`, `expected_delivery_date`, `payment_terms`, `last_quoted_price` |
+| **Priya** | `LEDGER` | `owner_name`, `business_name`, `last_update_date`, `pending_entries_count`, `entry_detail`, `update_area` |
 
-## Call request validation
+### Call status lifecycle
 
-Every `POST /api/calls` goes through these checks in order. Any failure stops the request before Bolna is contacted.
-
-```mermaid
-flowchart TD
-    S([POST /api/calls]) --> A{"JSON content type,<br/>body under 16 KB?"}
-    A -- No --> E415["415 / 413 / 411"]
-    A -- Yes --> B{"Valid session cookie<br/>and verified identity?"}
-    B -- No --> E401["401 Sign in again"]
-    B -- Yes --> C{"Email matches<br/>CALLS_OWNER_EMAIL?"}
-    C -- No --> E403a["403 Not authorized"]
-    C -- Yes --> D{"Valid session-bound<br/>CSRF token?"}
-    D -- No --> E403b["403 Invalid token"]
-    D -- Yes --> F{"Only allowed fields, known agent,<br/>E.164 numbers, consent = true,<br/>UUID v4 requestId?"}
-    F -- No --> E400["400 Invalid request"]
-    F -- Yes --> G{"Agent ID and API key<br/>configured?"}
-    G -- No --> E503["503 Agent not configured"]
-    G -- Yes --> H{"Read-only agent config:<br/>trunk carrier?"}
-    H -- "Lookup failed" --> E503b["503 Fail closed"]
-    H -- "Trunk without caller number" --> E400b["400 Caller number required"]
-    H -- "OK" --> I{"requestId seen before?"}
-    I -- "Same details" --> R["Return the original result<br/>(no second call)"]
-    I -- "Different details" --> E409["409 Conflict"]
-    I -- New --> J{"Under 5 per minute and 20 per hour,<br/>and 30 s recipient cooldown passed?"}
-    J -- No --> E429["429 Rate limited"]
-    J -- Yes --> K["POST Bolna /call once<br/>(no automatic retry)"]
-    K -- "Accepted" --> OK(["200: executionId, status"])
-    K -- "Timeout or 5xx" --> U["502: outcome uncertain,<br/>request locked, check Bolna history"]
-    K -- "4xx" --> RJ["502: provider rejected"]
-```
-
----
-
-## Call status lifecycle
-
-The UI polls the server, which returns only allowlisted fields: execution ID, status, whether the status is final, and duration. Transcripts, recordings, raw provider errors and agent configurations are never sent to the browser.
+The backend maps Bolna's statuses onto a simpler set that the app displays.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> queued: Bolna accepts the request
-    queued --> initiated: Dialing
-    initiated --> ringing: Phone ringing
-    ringing --> in_progress: Answered
-    in_progress --> call_disconnected: Hang-up
-    call_disconnected --> completed: Finalized
-    ringing --> no_answer
-    ringing --> busy
-    queued --> failed
-    initiated --> failed
-    queued --> balance_low: Insufficient balance
-    in_progress --> error
-    queued --> canceled
-    in_progress --> stopped
-    completed --> [*]
-    no_answer --> [*]
-    busy --> [*]
-    failed --> [*]
-    balance_low --> [*]
-    error --> [*]
-    canceled --> [*]
-    stopped --> [*]
+    [*] --> SUBMITTING: Request created
+    SUBMITTING --> QUEUED: Bolna accepted
+    SUBMITTING --> FAILED: Bolna rejected
+    QUEUED --> RINGING: initiated / ringing
+    RINGING --> IN_PROGRESS: in-progress
+    IN_PROGRESS --> IN_PROGRESS: call-disconnected (finalizing)
+    IN_PROGRESS --> COMPLETED: completed
+    RINGING --> NO_ANSWER: no-answer
+    RINGING --> BUSY: busy
+    QUEUED --> FAILED: error / canceled / balance-low / stopped
+    IN_PROGRESS --> FAILED: error / stopped
+    COMPLETED --> [*]
+    NO_ANSWER --> [*]
+    BUSY --> [*]
+    FAILED --> [*]
 ```
 
-`call-disconnected` is **not** a final status, because Bolna is still finalizing the call. Final statuses are `completed`, `no-answer`, `busy`, `failed`, `canceled`, `stopped`, `error` and `balance-low`. Polling stops at a final status or after 15 minutes.
+The app stops polling once every call has reached `COMPLETED`, `FAILED`, `NO_ANSWER` or `BUSY`. Tapping a call shows its Bolna status, execution ID, transcript, extracted data (such as a committed payment date) and recording link.
 
 ---
 
-## Growth Simulator model
+## AI Advisor: chat routing
 
-The simulator uses a transparent formula. Unit costs and product mix stay fixed; taxes, operating expenses, supply constraints and payment timing are excluded.
+In **Chat** mode, the Boss Agent is a rule-based router. It recognizes English and common Hindi/Hinglish keywords (`daam`, `badha`, `kam`, `udhaar`, `baki`, `khata`, `hisab`), calls the matching specialist's real logic, and replies with its numbers plus a trace of which agent handled the question.
+
+```mermaid
+flowchart TD
+    M([Owner message]) --> P{"Contains a % and<br/>a price / what-if word?"}
+    P -- Yes --> G["Growth Simulator<br/>simulate(±x%, category?)"]
+    P -- No --> C{"competitor / market price /<br/>compare price / kitne ka?"}
+    C -- Yes --> PF{"Product name<br/>recognized?"}
+    PF -- Yes --> PR["Price Advisor<br/>Anakin research"]
+    PF -- No --> ASK["Ask which product"]
+    C -- No --> S{"supplier / vendor / PO /<br/>stock / reorder?"}
+    S -- Yes --> SU["Supplier Intelligence<br/>top spend, weakest reliability,<br/>low-stock count"]
+    S -- No --> D{"payment / overdue / dues /<br/>udhaar / baki?"}
+    D -- Yes --> CO["Collection Agent<br/>overdue total, most urgent"]
+    D -- No --> L{"ledger / khata /<br/>expense / hisab?"}
+    L -- Yes --> LE["Ledger Agent<br/>books summary, pending entries"]
+    L -- No --> A{"approve / approval?"}
+    A -- Yes --> AP["Approvals<br/>pending actions"]
+    A -- No --> SUM["AI Advisor<br/>business summary"]
+
+    G & PR & SU & CO & LE & AP & SUM --> R(["Reply text + data<br/>+ agent trace + link to the agent screen"])
+```
+
+Suggested prompts in the app include *"How are sales this week?"*, *"Simulate a 10% price increase"*, *"Which customers owe the most?"*, *"Low stock suppliers"*, *"Ledger status"* and *"Pending approvals"*.
+
+---
+
+## AI Advisor: live voice
+
+In **Voice** mode, the app streams a live conversation with an ElevenLabs Conversational AI agent. The backend supplies the WebSocket URL: a public agent URL, or a signed URL when `ELEVENLABS_API_KEY` is set. It also sends a short, real-data business briefing that is passed to the agent as context.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor Owner
+    participant App as Android app (ElevenLabsVoice)
+    participant API as FastAPI backend
+    participant EL as ElevenLabs agent
+
+    Owner->>App: Switch to Voice, tap mic
+    App->>App: Request RECORD_AUDIO permission
+    App->>API: GET /api/advisor/session
+    API->>EL: Get signed URL (only if an API key is set)
+    API-->>App: ws_url (public or signed)
+    App->>API: GET /api/advisor/context
+    API-->>App: Briefing: revenue, profit, dues, low stock, approvals
+    App->>EL: Open WebSocket, send conversation_initiation_client_data
+    App->>EL: contextual_update (business briefing)
+    loop Conversation
+        App->>EL: user_audio_chunk (PCM16, 16 kHz mono, base64)
+        EL-->>App: user_transcript
+        EL-->>App: agent_response + audio
+        App->>App: Play audio via AudioTrack (status SPEAKING)
+        EL-->>App: ping
+        App->>EL: pong
+        EL-->>App: interruption (clear playback queue)
+    end
+    Owner->>App: Tap stop (WebSocket closed)
+```
+
+```mermaid
+stateDiagram-v2
+    [*] --> IDLE
+    IDLE --> CONNECTING: start()
+    CONNECTING --> LISTENING: Mic recording started
+    LISTENING --> SPEAKING: Agent audio received
+    SPEAKING --> LISTENING: No audio for 0.9 s
+    CONNECTING --> ERROR: Connection failed
+    LISTENING --> ERROR: Mic unavailable / socket failure
+    SPEAKING --> IDLE: stop()
+    LISTENING --> IDLE: stop()
+    ERROR --> CONNECTING: Retry
+```
+
+Acoustic echo cancellation is turned on when the device supports it, and the microphone can be muted mid-conversation.
+
+---
+
+## Price Advisor
+
+The Price Advisor never invents competitor prices. It extracts only prices that appear in the text Anakin returns, filters out implausible values, and links every source.
+
+```mermaid
+flowchart TD
+    A([Pick a product or type a query]) --> B{"ANAKIN_API_KEY set?"}
+    B -- No --> X["503: Anakin not configured"]
+    B -- Yes --> C["Search: product name + 'price in India buy online'<br/>Anakin /v1/search (10 results)"]
+    C -- "Request failed" --> F(["status FAILED"])
+    C --> D["For each result: find ₹ prices<br/>in the title and snippet"]
+    D --> E{"Price between 0.3x and 3x<br/>of your own price?"}
+    E -- No --> Skip["Ignore (EMI, shipping, etc.)"]
+    E -- Yes --> O["Keep the offer:<br/>source, URL, price, matched text"]
+    O --> S{"Any offers?"}
+    Skip --> S
+    S -- Yes --> Sum(["DONE: min / avg / max,<br/>% vs. your price, insight"])
+    S -- "Sources only" --> Part(["PARTIAL"])
+    S -- "No results" --> None(["NO_RESULTS"])
+    Sum & Part & None --> H[("Saved to research history<br/>(last 50)")]
+```
+
+---
+
+## Growth Simulator
+
+The simulator uses **elasticity measured from your own past price changes** rather than a guessed number.
 
 ```mermaid
 flowchart LR
-    B["Baseline revenue R<br/>and COGS C"] --> M
-    P["Price change p%<br/>(-30% to +30%)"] --> M
-    D["Demand change d%<br/>(-50% to +50%)"] --> M
-    M["Scenario revenue =<br/>R x (1+p) x (1+d)<br/><br/>Scenario COGS =<br/>C x (1+d)"] --> GP["Gross profit =<br/>revenue - COGS"]
-    GP --> MG["Margin =<br/>gross profit / revenue"]
-    MG --> S[("Save scenario<br/>in browser")]
+    H[("price_history<br/>past price changes")] --> E["Elasticity e =<br/>mean(VolumeImpact% / PriceChange%)<br/>for the chosen category<br/>or all categories"]
+    In["Price change p%<br/>+ optional category"] --> V
+    E --> V["Volume factor =<br/>max(0, 1 + e × p)"]
+    Sales[("sales_raw<br/>actual sale lines")] --> Calc
+    Cost[("Unit cost =<br/>weighted avg PO cost")] --> Calc
+    V --> Calc["For each sale line:<br/>new qty = qty × volume factor<br/>new revenue = new qty × price × (1+p)<br/>new GP = new qty × (price × (1+p) − cost)"]
+    Calc --> Out(["Baseline vs. simulated:<br/>revenue, gross profit, units, margin<br/>+ list of assumptions<br/>(labeled: simulated estimate)"])
 ```
 
-Presets cover common decisions (−20%, −10%, 0, +10%, +20%). Saved scenarios can be reloaded or cleared, and they stay in the browser.
+If the chosen category has no price history, the simulator uses the elasticity for all categories and says so. Unit costs stay fixed. Because past volume dips usually recovered within days, the result is a conservative short-term estimate.
 
 ---
 
-## Project structure
+## Approvals
 
-```text
-VyapaarAI-ManusVersion/
-├── Dockerfile                  # Production container (Python 3.12 slim, unprivileged user)
-├── package.json                # npm scripts: start, check, test:calls
-├── README.md
-├── .gitignore                  # Blocks secrets, raw exports, databases, private JSON
-├── public/                     # Everything the browser can load
-│   ├── index.html              # App shell, sidebar navigation, dialogs
-│   ├── app.js                  # Routing, state, interactions, AI Advisor logic
-│   ├── pages.js                # Page renderers for all 11 routes
-│   ├── charts.js               # SVG line/donut charts, formatting, HTML escaping
-│   ├── icons.js                # Shared inline SVG icon set
-│   ├── voice-calls.js          # Secure call dialog, sign-in, status polling
-│   ├── styles.css              # Responsive light/dark design system
-│   ├── calls.css               # Call dialog styles
-│   ├── manus-routes.json       # Route manifest
-│   ├── assets/vyapaar-logo.png
-│   └── data/dashboard.demo.json  # Synthetic demo dataset (only data file)
-└── scripts/
-    ├── serve.py                # HTTP server: safe static files, SPA routes, private API
-    ├── call_backend.py         # OAuth, sessions, CSRF, validation, Bolna integration
-    ├── generate_demo.py        # Regenerates the synthetic dataset (no external inputs)
-    ├── check.mjs               # Frontend render, privacy and calculation checks
-    └── test_calls.py           # Backend security tests (all network calls mocked)
+Agents propose actions (pricing, supplier, collections and growth changes) that the owner must approve before they happen.
+
+```mermaid
+flowchart LR
+    Q[("approval_queue<br/>proposed actions")] --> L["GET /api/approvals<br/>merged with saved decisions,<br/>newest first"]
+    L --> UI["Approvals screen<br/>agent, action, entity,<br/>risk tier, reasoning"]
+    UI -->|Approve / Reject| P["POST /api/approvals/{id}"]
+    P --> V{"Valid action ID<br/>and decision?"}
+    V -- No --> E["404 / 400"]
+    V -- Yes --> S[("backend/state/approvals.json<br/>status, time, decided by")]
+    S --> L
+    L --> Badge["Pending count on the<br/>Dashboard and in the Advisor"]
 ```
 
-### Application routes
+---
 
-| Route | Page |
-| --- | --- |
-| `/` | Dashboard overview |
-| `/sales` | Sales analytics (Call Priya) |
-| `/inventory` | Inventory |
-| `/collections` | Collections Agent (Call Meera) |
-| `/advisor` | AI Advisor (all three voice agents) |
-| `/pricing` | Price Advisor |
-| `/growth` | Growth Simulator |
-| `/suppliers` | Supplier Intelligence (Call Aarav) |
-| `/merchant-box` | Merchant AI Box |
-| `/settings` | Settings and integrations (all three voice agents) |
-| `/help` | Help and resources |
+## Dataset and date alignment
+
+The backend was built around a 17-table SME dataset covering sales, invoices, customers, risk profiles, pending payments, collection and supplier interactions, products, categories, inventory, price history, suppliers, purchase orders, expenses, employees, growth initiatives and the approval queue. `datasets/README.md` documents every table and the relationships between them.
+
+The original dates were in the past. `backend/scripts/align_dataset.py` shifts **every date by the same offset**, so that the most recent event lands on today. Gaps between events are preserved.
+
+```mermaid
+flowchart LR
+    O[("datasets/*.csv<br/>originals, never modified")] --> S["align_dataset.py"]
+    S --> R1["One uniform day offset<br/>for every date column"]
+    S --> R2["Recompute only derived fields:<br/>days overdue, risk aggregates"]
+    S --> R3["Normalize phones to E.164"]
+    S --> R4["Skip *_backup.csv<br/>(non-backup files are canonical)"]
+    R1 & R2 & R3 & R4 --> A[("datasets/aligned/*.csv")]
+    S --> Log[("alignment_log.json<br/>offset, rules, row counts,<br/>date ranges")]
+    A --> B["Backend (local mode)"]
+```
+
+> **The dataset CSVs are not included in this public repository**, because they contain customer and supplier names, emails, phone numbers and addresses. Only the schema (`datasets/README.md`) and the alignment log are published. To run the backend locally, place the CSV files in `datasets/` and `datasets/aligned/` (both are git-ignored), or configure Databricks.
+
+---
+
+## Repository layout
+
+```text
+mobile-app/
+├── app/                                   Android app (package com.vyapaar.ai)
+│   ├── build.gradle.kts                   SDK 35, min SDK 26, Compose, BuildConfig URL
+│   └── src/main/
+│       ├── AndroidManifest.xml            INTERNET, RECORD_AUDIO, network config
+│       ├── java/com/vyapaar/ai/
+│       │   ├── MainActivity.kt            Application, DI container, NavHost, bottom nav
+│       │   ├── data/
+│       │   │   ├── Repository.kt          SessionStore, VyapaarRepository, AppContainer
+│       │   │   ├── model/Models.kt        Gson data models
+│       │   │   └── remote/VyapaarApi.kt   Retrofit endpoints
+│       │   ├── ui/
+│       │   │   ├── theme/Theme.kt         Colors, typography, Material 3 theme
+│       │   │   ├── components/            Header, KPI cards, charts, pill nav, states
+│       │   │   └── screens/               Login, Dashboard, Agents, Advisor, Price,
+│       │   │                              Growth, Ops (Suppliers, Collections,
+│       │   │                              Ledger, Calls, Approvals), Profile
+│       │   └── voice/ElevenLabsVoice.kt   ElevenLabs WebSocket voice client
+│       └── res/                           Fonts (Plus Jakarta Sans), icons, themes
+├── backend/
+│   ├── app/main.py                        FastAPI app: all endpoints + agent router
+│   ├── scripts/align_dataset.py           Date alignment of the dataset
+│   ├── requirements.txt                   fastapi, uvicorn, httpx, pydantic
+│   ├── run_backend.bat                    One-click start on Windows
+│   └── .env.example                       Configuration template (copy to .env)
+├── datasets/
+│   ├── README.md                          Schema, coverage and relationships
+│   └── aligned/alignment_log.json         Alignment record (CSVs are not published)
+├── docs/                                  Build checklist, UI reference image
+├── gradle/ · gradlew · *.gradle.kts       Gradle build (wrapper included)
+├── implementation-plan.md                 Full design and plan
+├── README-TESTING.md                      Quick test guide for the debug APK
+└── README.md
+```
 
 ---
 
 ## Getting started
 
-### Requirements
-
-- Python 3.10 or newer (standard library only, no `pip install` needed)
-- Node.js 18 or newer, used only for the checks (no npm packages needed)
-
-### Run locally
-
-```bash
-git clone https://github.com/k-anupam-sharma/VyapaarAI-ManusVersion.git
-cd VyapaarAI-ManusVersion
-npm start            # same as: python3 scripts/serve.py
+```mermaid
+flowchart LR
+    A["1. Add the dataset CSVs<br/>or configure Databricks"] --> B["2. Copy backend/.env.example<br/>to backend/.env and add keys"]
+    B --> C["3. Start the backend<br/>uvicorn on port 8000"]
+    C --> D["4. Build and install the app<br/>Android Studio or gradlew"]
+    D --> E["5. Log in and set the<br/>server URL"]
+    E --> F(["Use the app"])
 ```
 
-Open `http://localhost:3000`. Set `PORT` to use a different port. All dashboard pages work without any configuration. Voice calling stays disabled until the environment variables below are set and the owner signs in.
+### 1. Backend
 
-### Regenerate the demo data
+Requirements: Python 3.11 or newer.
 
 ```bash
-python3 scripts/generate_demo.py
+cd backend
+pip install -r requirements.txt
+cp .env.example .env          # then fill in your keys
+python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-This rewrites `public/data/dashboard.demo.json` with fictional sample values. It never reads external files.
+On Windows you can double-click `backend/run_backend.bat` instead. Check that it's running at `http://localhost:8000/api/health`.
+
+### 2. Android app
+
+Requirements: Android Studio (JDK 17+) and Android SDK 35. The app runs on Android 8.0 (API 26) and above.
+
+```bash
+./gradlew :app:assembleDebug
+# APK: app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+You can also open the project folder in Android Studio and press **Run**.
+
+### 3. Connect the app to the backend
+
+At login, enter any name and email (demo login, no password), then set the server URL:
+
+| Device | Server URL |
+| --- | --- |
+| Android emulator | `http://10.0.2.2:8000/` |
+| Real phone on the same Wi-Fi as the PC | `http://<PC-LAN-IP>:8000/` |
+
+You can change the URL later under **Profile**. The default comes from `DEFAULT_API_BASE_URL` in `app/build.gradle.kts`. See [README-TESTING.md](README-TESTING.md) for a step-by-step test guide.
 
 ---
 
 ## Configuration
 
-All values are read from environment variables when the server runs. Never put them in source files, `.env` files committed to Git, or browser code.
+All settings live in `backend/.env`, which is git-ignored. **Never put them in the Android app.**
 
-| Variable | Required for | Description |
-| --- | --- | --- |
-| `PORT` | Server | Listening port (default `3000`) |
-| `BOLNA_API_KEY` | Calling | Server-only Bolna API key |
-| `BOLNA_AGENT_ID_COLLECTIONS` | Calling | Bolna agent ID for Meera (Collections) |
-| `BOLNA_AGENT_ID_LEDGER` | Calling | Bolna agent ID for Priya (Ledger/Sales) |
-| `BOLNA_AGENT_ID_SUPPLIER` | Calling | Bolna agent ID for Aarav (Suppliers) |
-| `CALLS_OWNER_EMAIL` | Calling | Only this verified email can place calls |
-| `MANUS_PROJECT_ID` | Sign-in | OAuth client/app ID (supplied by the platform) |
-| `MANUS_OAUTH_PORTAL_URL` | Sign-in | OAuth authorization base URL (supplied by the platform) |
-| `MANUS_OAUTH_API_URL` | Sign-in | Token exchange and identity API (supplied by the platform) |
-| `MANUS_JWT_SECRET` | Sign-in | HS256 signing secret for sessions, CSRF and OAuth state (supplied by the platform) |
-
-**Telephony provider.** The current Bolna agents use their existing carrier configuration (verified as **Vobiz**). The app never changes the carrier. If an agent is configured for a SIP **trunk** (for example Vonage), the server requires the calling-from number registered on that trunk and rejects calls without it.
+| Variable | Needed for |
+| --- | --- |
+| `ANAKIN_API_KEY`, `ANAKIN_BASE_URL` | Price Advisor (base URL defaults to `https://api.anakin.io/v1`) |
+| `BOLNA_API_KEY` | All voice calls |
+| `BOLNA_AGENT_MEERA_COLLECTIONS` | Meera (collections calls) |
+| `BOLNA_AGENT_AARAV_SUPPLIER` | Aarav (supplier calls) |
+| `BOLNA_AGENT_PRIYA_LEDGER` | Priya (ledger calls) |
+| `BOLNA_FROM_PHONE_NUMBER` | Caller ID: a number bought or connected in your Bolna account |
+| `DEFAULT_TEST_PHONE` | Number pre-filled in the call sheet (use one you own) |
+| `BOLNA_WEBHOOK_SECRET` | Reserved for webhook verification |
+| `ELEVENLABS_AGENT_ID` | AI Advisor voice |
+| `ELEVENLABS_API_KEY` | Optional; needed only for private agents (signed URL) |
+| `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, `DATABRICKS_WAREHOUSE_ID`, `DATABRICKS_CATALOG`, `DATABRICKS_SCHEMA` | Live data from Databricks |
+| `DATABRICKS_WORKSPACE_ID`, `DATABRICKS_GENIE_SPACE_ID` | Reserved for Genie integration |
+| `BACKEND_PUBLIC_URL` | Optional; public URL for the Bolna webhook (for example a tunnel) |
+| `JWT_SECRET` | Reserved for real authentication |
 
 ---
 
-## API reference
+## Backend API reference
 
-All API responses use `Cache-Control: no-store, private`. API routes are same-origin only: there is no CORS, and unknown `/api/*` paths return JSON `404` instead of the HTML app.
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Status, data source and integration readiness |
+| `GET` | `/api/meta` | Dataset metadata (source, sales period) |
+| `POST` | `/api/admin/reload` | Reload the data source |
+| `POST` | `/api/auth/login` | Demo login (name + email) |
+| `GET` | `/api/dashboard?period=all\|weekly\|daily` | KPIs, sales series, top products, agent status |
+| `GET` | `/api/agents` | Agent list and online/offline status |
+| `GET` | `/api/products?q=&limit=` · `/api/products/{id}` | Products with cost basis and price history |
+| `POST` | `/api/price-advisor/research` | Competitor price research (Anakin) |
+| `GET` | `/api/price-advisor/history` | Past research results |
+| `GET` | `/api/growth/baseline?category_id=` | Baseline revenue, profit, categories, initiatives |
+| `POST` | `/api/growth/simulate` | What-if simulation |
+| `GET` | `/api/suppliers?q=` · `/api/suppliers/{id}` | Supplier list and detail (POs, interactions, low stock, calls) |
+| `GET` | `/api/collections?filter=overdue\|high\|all&q=` · `/api/collections/{invoice}` | Receivables, risk and history |
+| `GET` | `/api/ledger` | Books summary, entries and pending items |
+| `GET` | `/api/approvals` · `POST /api/approvals/{id}` | List actions, approve or reject |
+| `POST` | `/api/calls/preview` | Preview what the agent will be told |
+| `POST` | `/api/calls` | Place a Bolna call (`confirm: true` required) |
+| `GET` | `/api/calls?agent=` · `/api/calls/{id}` | Call records with refreshed status |
+| `POST` | `/api/webhooks/bolna` | Bolna status webhook |
+| `GET` | `/api/advisor/session` | ElevenLabs WebSocket URL (public or signed) |
+| `GET` | `/api/advisor/context` | Real-data briefing for the voice agent |
+| `POST` | `/api/advisor/chat` | Boss Agent text router |
 
-| Method | Path | Auth | Purpose |
-| --- | --- | --- | --- |
-| `GET` | `/health` | None | Readiness check, returns `{"status":"ok"}` |
-| `GET` | `/api/calls/session` | Optional | Sign-in, authorization and configuration state; includes `csrfToken` only for the authorized owner |
-| `POST` | `/api/calls` | Owner + CSRF | Start one outbound call |
-| `GET` | `/api/calls/{executionId}` | Owner | Sanitized status for a call started by this owner |
-| `POST` | `/api/oauth/start` | None | Returns the Manus sign-in URL and sets the state cookie |
-| `GET` | `/api/oauth/callback` | State cookie | Completes sign-in and redirects to `/settings` |
-
-**Start a call**
+**Example: place a call**
 
 ```http
 POST /api/calls
 Content-Type: application/json
-X-Vyapaar-CSRF: <token from /api/calls/session>
 
 {
-  "agent": "collections",
-  "recipientPhone": "+919876543210",
-  "fromPhone": "",
-  "consent": true,
-  "requestId": "3f1c2a4e-8b7d-4c2a-9e1f-5a6b7c8d9e0f"
+  "purpose": "COLLECTION",
+  "target_id": "INV00123",
+  "phone": "+919876543210",
+  "confirm": true,
+  "owner_name": "Owner",
+  "business_name": "My Business"
 }
 ```
 
-```json
-{ "executionId": "…", "status": "queued", "agent": "collections" }
-```
-
-**Check status**
-
-```json
-{ "executionId": "…", "status": "in-progress", "terminal": false, "duration": 42 }
-```
-
-`agent` must be `collections`, `ledger` or `supplier`. Phone numbers must be in E.164 format (`+` followed by 8–15 digits). `fromPhone` can be empty for the current Vobiz configuration.
-
 ---
 
-## Testing
-
-```bash
-npm run check        # Frontend syntax, renders all 11 pages, privacy and calculation checks
-npm run test:calls   # 16 backend security tests, with all external HTTP mocked
-```
-
-The backend tests use fake credentials and never place real calls. They cover:
-
-- missing, expired, tampered and wrong-app session tokens
-- owner email allowlisting (case-insensitive) and denial of other accounts
-- missing CSRF tokens and missing consent
-- invalid numbers, unknown agents and injected fields
-- the exact allowlisted payload sent to Bolna
-- Vobiz vs. trunk caller-number rules, and failing closed when the agent lookup fails
-- idempotent replays, and rejection of changed details for the same `requestId`
-- uncertain outcomes being locked and never retried automatically
-- recipient cooldowns and per-minute rate limits
-- owner-scoped, sanitized status (no transcripts or recordings)
-- OAuth origin binding, tamper rejection, one-time state use and the fixed redirect
-- path traversal and symlink escapes, and API routes never falling back to the HTML app
-
----
-
-## Deployment
-
-The included `Dockerfile` runs the same server as an unprivileged user:
-
-```bash
-docker build -t vyapaar-ai .
-docker run -p 3000:3000 \
-  -e BOLNA_API_KEY=... \
-  -e BOLNA_AGENT_ID_COLLECTIONS=... \
-  -e BOLNA_AGENT_ID_LEDGER=... \
-  -e BOLNA_AGENT_ID_SUPPLIER=... \
-  -e CALLS_OWNER_EMAIL=... \
-  vyapaar-ai
-```
-
-Use `/health` as the readiness probe. Pass secrets when the container starts, not when the image is built. On Manus WebDev, the project runs as a server deployment, the platform supplies the `MANUS_*` values, and the Bolna values are stored as protected project secrets.
-
-```mermaid
-flowchart LR
-    Code["Git repository"] --> Build["Docker image build<br/>(no secrets)"]
-    Build --> Run["Container start"]
-    Secrets[["Protected runtime secrets"]] -.-> Run
-    Run --> Probe{"GET /health<br/>returns 200?"}
-    Probe -- Yes --> Live(["Serving traffic"])
-    Probe -- No --> Fix["Check logs and fix"]
-```
-
----
-
-## Data and security safeguards
+## Security model
 
 ```mermaid
 flowchart TD
-    Raw[("Private business data<br/>CSV / XLSX / DB")] -.->|Never committed| X(("Excluded"))
-    Keys[("API keys, agent IDs,<br/>owner email")] -.->|Runtime env only| Server
-    Gen["generate_demo.py"] --> Demo[("dashboard.demo.json<br/>fictional, no contacts")]
-    Demo --> Browser["Public dashboard"]
-    Server["Python server"] -->|Sanitized status only| Browser
-    Ignore[".gitignore blocks<br/>secrets, exports, databases,<br/>private JSON"] --> Repo["Public repository"]
-    Check["check.mjs privacy checks"] --> Repo
+    Keys[("API keys<br/>backend/.env only")] --> BE["Backend"]
+    APK["Android APK"] -.->|"contains only the backend URL"| BE
+    BE -->|"server-to-server"| Ext["Anakin · Bolna · Databricks"]
+    BE -->|"public or signed WebSocket URL"| APK
+    APK -->|"WebSocket, no key"| EL["ElevenLabs"]
+    Git[".gitignore<br/>.env, keystores, local.properties,<br/>build outputs, state, dataset CSVs"] --> Repo["Public repository"]
 ```
 
-- **Synthetic data only:** the frontend loads only `dashboard.demo.json`. Sample customers and suppliers have generic names and blank contact fields, and the tests enforce this.
-- **No secrets in the browser:** browser files never reference credential variables, and a check fails the build if a Bolna key pattern appears.
-- **Defense in depth on calls:** owner allowlist, session-bound CSRF, strict schemas, explicit consent, rate limits, cooldowns, idempotency and no automatic redials.
-- **Minimal disclosure:** call status returns no transcripts, recordings, raw errors or agent configuration. Server logs never record request paths or OAuth codes.
-- **Safe static serving:** only files inside `public/` are served. Directory listings, hidden files, traversal and symlink escapes are blocked.
+**What is protected**
+- **No secrets in the APK.** Every key stays in `backend/.env`. The app receives only a ready-to-use voice URL.
+- **No fabricated data.** Numbers come from the dataset or Databricks; competitor prices come only from Anakin results; simulations are labeled as estimates.
+- **Explicit call confirmation.** Every call shows a preview and needs `confirm: true` plus a valid E.164 number.
+- **Do-not-dial protection.** Phone numbers from the dataset are blocked, so only numbers the owner enters can be called.
+- **No app backup.** `android:allowBackup="false"` keeps app data out of cloud backups.
+
+**Built for a hackathon, not yet production-hardened.** Before deploying beyond a trusted local network:
+- API endpoints have no authentication (the login is a demo), and CORS allows all origins. Anyone who can reach the backend can read the data and place calls.
+- The Bolna webhook does not verify signatures (`BOLNA_WEBHOOK_SECRET` is not used yet).
+- The app allows cleartext HTTP for LAN development (`network_security_config.xml`). Use HTTPS in production.
+- Call records, including transcripts and recording links, are returned to the app and stored in `backend/state/`.
+- Rotate any API key that has been shared outside a secure channel.
 
 ---
 
-## Current scope and limitations
+## Known limitations
 
-- **Call state is in memory.** Call records, deduplication and OAuth nonces reset when the server restarts and are not shared between instances. After an uncertain result, check Bolna call history before trying again.
-- **Calls do not update records.** Demo follow-up outcomes are saved only in the browser. A call never marks an invoice as paid or changes supplier data.
-- **AI Advisor is rule-based.** It routes topics using the demo data. It does not use a live LLM, Databricks Genie or ElevenLabs. Browser speech depends on device support.
-- **Price Advisor shows history only.** Live competitor research needs the Anakin integration, and the app never invents competitor prices.
-- **Merchant AI Box is simulated.** Raspberry Pi firmware, pairing and audio hardware are not included.
-- **Calls are billable.** Bolna and carrier charges apply, and outbound calling depends on the provider account's balance and configuration.
+- **Databricks:** live mode needs a personal access token (`dapi…`), a SQL warehouse ID and a schema. Until then, the local aligned dataset is used.
+- **Bolna:** calls need a calling number on the Bolna account (`BOLNA_FROM_PHONE_NUMBER`). Status is polled every 5 seconds; the webhook needs a public URL.
+- **Login:** demo only; there is no password or real authentication.
+- **AI Advisor chat:** the text router is keyword-based. Voice uses the ElevenLabs agent with a live business briefing.
+- **Dashboard comparisons:** the dataset covers about one month of sales, so comparisons are week-over-week or day-over-day rather than month-over-month.
+- **State storage:** users, calls, approvals and research history are JSON files on one machine, not a database.
+- **Merchant AI Box:** planned; not part of this branch.
 
 ---
 
 ## Roadmap
 
-- Durable call records and Bolna outcome webhooks, using a database instead of memory
-- Updating collections status and payment commitments automatically from call outcomes
-- Live Databricks Genie analytics over the owner's own data
-- Anakin-powered competitor price research with source links and timestamps
-- ElevenLabs conversational voice for the AI Advisor
-- Merchant AI Box firmware and device pairing on Raspberry Pi 4
-- Multilingual voice support across Hindi, Marathi, Tamil, Telugu and English
+- Real authentication (JWT) and per-user authorization on every endpoint
+- Signed Bolna webhooks, and outcomes written back to collections and the ledger
+- HTTPS deployment of the backend; remove cleartext traffic
+- Encrypted token storage on the device (EncryptedSharedPreferences / DataStore)
+- Databricks Genie for natural-language analytics
+- Push notifications for call outcomes and pending approvals
+- Merchant AI Box (Raspberry Pi 4) client on the same backend
+- Release builds with R8 shrinking and a signing config kept out of Git
+
+---
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Language | Kotlin 2.0, JVM target 17 |
+| UI | Jetpack Compose (BOM 2024.09.03), Material 3, Material Icons Extended, Plus Jakarta Sans |
+| Architecture | MVVM, Lifecycle ViewModel, StateFlow, Navigation Compose 2.8 |
+| Networking | Retrofit 2.11 + Gson, OkHttp 4.12 (REST, WebSocket, logging) |
+| Audio | AudioRecord / AudioTrack (PCM16, 16 kHz), AcousticEchoCanceler |
+| Build | Android Gradle Plugin 8.13, compile/target SDK 35, min SDK 26 |
+| Backend | Python 3.11+, FastAPI, Uvicorn, httpx, Pydantic 2 |
+| Integrations | Databricks SQL Statements API, Anakin, Bolna AI, ElevenLabs Conversational AI |
 
 ---
 
