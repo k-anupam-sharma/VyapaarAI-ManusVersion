@@ -10,6 +10,15 @@
 
 Built for a hackathon. Kotlin 2.0 · Jetpack Compose (Material 3) · Retrofit/OkHttp · Python FastAPI · Databricks · Anakin · Bolna AI · ElevenLabs.
 
+## Download the APK
+
+The latest build is on the [Releases page](../../releases/latest) (`VyapaarAI-debug.apk`, v1.0-hackathon). A copy is also kept in this branch at [`release/VyapaarAI-debug.apk`](release/VyapaarAI-debug.apk).
+
+- **Package:** `com.vyapaar.ai` · **Version:** 1.0-hackathon (code 1) · **Android:** 8.0+ (minSdk 26, targetSdk 35)
+- **SHA-256:** `48ff53adfa5bf7dab8d3154902e3d15aaf6a69ca7bdbd31983f18860d4841225`
+- This is a **debug build**. To install it, allow installs from unknown sources on your phone. It is signed with a debug key, not a Play Store key.
+- By default the app expects the backend at `http://192.168.1.92:8000/`. Run the backend (see [Getting started](#getting-started)) and set the **Server URL** on the login screen (or **Backend URL** in the Advisor settings) to your machine's address.
+
 ---
 
 ## Table of contents
